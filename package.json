@@ -1,0 +1,19 @@
+{
+  "name": "geo-lekcja",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "GeoLekcja – nauka geografii na prawdziwej mapie OSM: quizy, edytor, udostępnianie",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "vite": "^5.4.11"
+  }
+}

@@ -35,10 +35,21 @@ gdzie znajduje się wskazane miejsce. Działa na dowolny region świata – Pols
 | 🖤 Ciemna (CARTO) | wyraźne granice i rzeki |
 
 ## Uruchomienie lokalnie
-Otwórz `index.html` w przeglądarce – wymaga tylko internetu (mapy i OSM API).
+```bash
+npm install
+npm run dev        # serwer deweloperski na http://localhost:5173
+npm run build      # produkcyjny build do dist/
+npm run preview    # podgląd builda
+```
+
+## Wdrożenie (GitHub Pages)
+Po każdym pushu do `main` workflow `.github/workflows/deploy.yml` buduje projekt
+(`npm ci` → `npm run build`) i publikuje katalog `dist/` przez GitHub Actions.
+Wymagane jednorazowo: *Settings → Pages → Source: **GitHub Actions***.
 
 ## Technologia
-Czysty HTML + JS + [Leaflet](https://leafletjs.com), bez build-stepu i zależności do zainstalowania.
+[Vite](https://vitejs.dev) + czysty JS (moduły ES) + [Leaflet](https://leafletjs.com) + [qrcode](https://www.npmjs.com/package/qrcode).
+Progressive Web App (manifest + service worker – działa offline po pierwszym uruchomieniu).
 Dane geograficzne: [OpenStreetMap](https://www.openstreetmap.org/copyright) (Nominatim, Overpass API),
 kafle Esri/OpenTopoMap/CARTO.
 

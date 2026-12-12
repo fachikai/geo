@@ -1,0 +1,13 @@
+{
+  "name": "GeoLekcja",
+  "short_name": "GeoLekcja",
+  "description": "Nauka geografii na prawdziwej mapie OSM: quizy, własne zestawy miejsc, udostępnianie.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eaf1fb",
+  "theme_color": "#2f9e44",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
