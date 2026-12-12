@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz geograficzny – Mapa Polski</title>
+<style>
+  :root {
+    --bg1: #101b2d;
+    --bg2: #1a2c47;
+    --card: rgba(255,255,255,0.055);
+    --card-border: rgba(255,255,255,0.12);
+    --ink: #eef3fa;
+    --ink-dim: #9db1c7;
+    --accent: #f5b83d;
+    --good: #3ddc84;
+    --bad: #ff6b6b;
+    --radius: 18px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1100px 700px at 15% -10%, #23406b 0%, transparent 55%),
+                radial-gradient(900px 600px at 110% 110%, #1d3a5f 0%, transparent 50%),
+                linear-gradient(160deg, var(--bg1), var(--bg2));
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 22px 18px 30px;
+  }
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffd98a, #f5b83d, #ff9d5c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  header p { color: var(--ink-dim); font-size: 0.95rem; margin-top: 4px; }
+
+  main { width: 100%; max-width: 1180px; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp .35s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+  }
+  .btn {
+    border: none; border-radius: 12px; cursor: pointer;
+    font: 600 1rem "Segoe UI", system-ui, sans-serif;
+    padding: 12px 26px; color: #1c1405;
+    background: linear-gradient(135deg, #ffd98a, #f5b83d);
+    box-shadow: 0 6px 18px rgba(245,184,61,0.35);
+    transition: transform .12s, box-shadow .12s, filter .12s;
+  }
+  .btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+  .btn:active { transform: translateY(0); }
+  .btn.ghost {
+    background: rgba(255,255,255,0.09); color: var(--ink);
+    box-shadow: none; border: 1px solid var(--card-border);
+  }
+  .btn.ghost:hover { background: rgba(255,255,255,0.16); }
+
+  /* ---------- start ---------- */
+  #screen-start .card { padding: 30px 34px; }
+  #screen-start h2 { font-size: 1.15rem; font-weight: 600; margin-bottom: 4px; }
+  #screen-start .hint { color: var(--ink-dim); font-size: 0.92rem; margin-bottom: 18px; }
+  .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 22px; }
+  .cat {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; border-radius: 14px; cursor: pointer; user-select: none;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.13);
+    transition: all .15s;
+    font-size: 0.93rem; font-weight: 600;
+  }
+  .cat .em { font-size: 1.3rem; }
+  .cat .n { color: var(--ink-dim); font-weight: 400; font-size: 0.78rem; margin-left: auto; }
+  .cat:hover { background: rgba(255,255,255,0.09); }
+  .cat.on {
+    background: linear-gradient(135deg, rgba(245,184,61,0.18), rgba(245,184,61,0.07));
+    border-color: #f5b83d;
+  }
+  .cat.on .n { color: #f5b83d; }
+  .start-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .mini { font-size: 0.85rem; color: var(--ink-dim); background: none; border: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .mini:hover { color: var(--ink); }
+
+  /* ---------- game ---------- */
+  #screen-game .layout { display: flex; gap: 18px; align-items: stretch; }
+  .panel {
+    width: 320px; flex: 0 0 320px;
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 22px;
+  }
+  .tag {
+    align-self: flex-start;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: #1c1405; background: linear-gradient(135deg, #ffd98a, #f5b83d);
+    padding: 4px 12px; border-radius: 999px;
+  }
+  .learn .tag { background: linear-gradient(135deg, #8fd3ff, #4da3e8); color: #0b2239; }
+  #question { font-size: 1.3rem; font-weight: 700; line-height: 1.35; min-height: 2.6em; }
+  #question .hl { color: var(--accent); }
+  .progresswrap { margin-top: 2px; }
+  .progresslabel { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--ink-dim); margin-bottom: 6px; }
+  .progressbar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+  .progressbar i {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, #ffd98a, #f5b83d);
+    border-radius: 999px; transition: width .4s ease;
+  }
+  .stats { display: flex; gap: 8px; }
+  .stat {
+    flex: 1; text-align: center; padding: 9px 4px; border-radius: 12px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+  }
+  .stat b { display: block; font-size: 1.15rem; }
+  .stat span { font-size: 0.72rem; color: var(--ink-dim); }
+  .stat.good b { color: var(--good); }
+  .stat.bad b { color: var(--bad); }
+  .stat.fire b { color: var(--accent); }
+  .stat.fire.hot { animation: pulse 1s ease infinite; }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+  #feedback {
+    min-height: 52px; border-radius: 12px; padding: 11px 14px;
+    font-size: 0.98rem; font-weight: 600; line-height: 1.4;
+    background: rgba(255,255,255,0.04); border: 1px solid transparent;
+    transition: all .2s;
+  }
+  #feedback.good { color: var(--good); background: rgba(61,220,132,0.1); border-color: rgba(61,220,132,0.35); }
+  #feedback.bad { color: var(--bad); background: rgba(255,107,107,0.1); border-color: rgba(255,107,107,0.35); }
+  #feedback.info { color: #9fd4ff; background: rgba(77,163,232,0.12); border-color: rgba(77,163,232,0.35); }
+  .panel .spacer { flex: 1; }
+  .quit { align-self: flex-start; }
+
+  .mapcard { flex: 1; padding: 14px; position: relative; }
+  .mapcard.shake { animation: shake .4s; }
+  @keyframes shake {
+    20% { transform: translateX(-7px); } 40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); } 80% { transform: translateX(3px); }
+  }
+  .mapinner { border-radius: 14px; overflow: hidden; border: 1px solid rgba(0,0,0,0.25); box-shadow: inset 0 0 40px rgba(23,58,89,0.18); }
+  svg { display: block; width: 100%; height: auto; }
+  svg.quizzing { cursor: crosshair; }
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    padding: 10px 6px 2px; font-size: 0.78rem; color: #4d6478;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 15px; height: 15px; border-radius: 4px; display: inline-block; }
+
+  .toast {
+    position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%);
+    max-width: 82%; padding: 12px 20px; border-radius: 14px;
+    background: rgba(16,27,45,0.92); color: var(--ink);
+    border: 1px solid rgba(143,211,255,0.4); font-size: 0.95rem; line-height: 1.45;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+
+  /* ---------- result ---------- */
+  #screen-result .card {
+    max-width: 560px; margin: 0 auto; padding: 36px 34px; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .ringwrap { width: 150px; height: 150px; margin: 0 auto 16px; position: relative; }
+  .ringwrap svg { transform: rotate(-90deg); }
+  .ringwrap .num {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .ringwrap .num b { font-size: 2rem; }
+  .ringwrap .num span { font-size: 0.75rem; color: var(--ink-dim); }
+  #res-title { font-size: 1.45rem; margin-bottom: 6px; }
+  #res-sub { color: var(--ink-dim); font-size: 0.95rem; margin-bottom: 20px; }
+  .res-stats { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .res-chip {
+    padding: 8px 16px; border-radius: 999px; font-size: 0.88rem;
+    background: rgba(255,255,255,0.06); border: 1px solid var(--card-border);
+  }
+  #res-mistakes {
+    text-align: left; font-size: 0.92rem; line-height: 1.7;
+    background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.25);
+    border-radius: 12px; padding: 12px 16px; margin-bottom: 22px;
+  }
+  #res-mistakes.ok { background: rgba(61,220,132,0.08); border-color: rgba(61,220,132,0.3); color: var(--good); }
+  #res-mistakes b { color: var(--bad); }
+  #res-mistakes.ok b { color: var(--good); }
+  .res-actions { display: flex; justify-content: center; gap: 12px; }
+  .confetti {
+    position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px;
+    animation: fall linear forwards; pointer-events: none;
+  }
+  @keyframes fall {
+    to { transform: translateY(420px) rotate(660deg); opacity: 0; }
+  }
+
+  /* ---------- map svg styles ---------- */
+  .feat-region { transition: fill .15s; }
+  svg.quizzing .feat-region:hover { fill: rgba(96,150,80,0.3); }
+  .marker-pop { animation: pop .45s cubic-bezier(.2,1.6,.4,1) both; transform-box: fill-box; transform-origin: center; }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+  .maplabel {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 13px; font-weight: 700; fill: #24425e;
+    paint-order: stroke; stroke: #ffffff; stroke-width: 3.5px; stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .waterlabel { fill: #1a5276; font-style: italic; }
+
+  @media (max-width: 860px) {
+    #screen-game .layout { flex-direction: column; }
+    .panel { width: 100%; flex: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🗺️ Quiz geograficzny – Mapa Polski</h1>
+  <p>Kliknij na mapie, gdzie znajduje się wskazane miejsce</p>
+</header>
+
+<main>
+  <!-- ============ START ============ -->
+  <section id="screen-start" class="screen active">
+    <div class="card">
+      <h2>Co chcesz poćwiczyć?</h2>
+      <p class="hint">Wybierz jedną lub kilka kategorii – 43 miejsca z Twoich notatek czeka na mapie.</p>
+      <div class="cats" id="cats"></div>
+      <div class="start-actions">
+        <button class="btn" id="btn-start">Rozpocznij quiz ▶</button>
+        <button class="btn ghost" id="btn-learn">📖 Tryb nauki</button>
+        <button class="mini" id="btn-all">zaznacz wszystko</button>
+        <button class="mini" id="btn-none">wyczyść</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" class="screen">
+    <div class="layout">
+      <aside class="panel card" id="panel">
+        <span class="tag" id="tag">Quiz</span>
+        <div id="question"></div>
+        <div class="progresswrap" id="progresswrap">
+          <div class="progresslabel"><span id="p-now">Pytanie 1</span><span id="p-total"></span></div>
+          <div class="progressbar"><i id="p-fill"></i></div>
+        </div>
+        <div class="stats" id="stats">
+          <div class="stat good"><b id="s-good">0</b><span>trafienia</span></div>
+          <div class="stat bad"><b id="s-bad">0</b><span>pomyłki</span></div>
+          <div class="stat fire" id="streakbox"><b id="s-fire">0</b><span>seria 🔥</span></div>
+        </div>
+        <div id="feedback"></div>
+        <div class="spacer"></div>
+        <button class="btn ghost quit" id="btn-quit">⟵ Menu</button>
+      </aside>
+      <section class="mapcard card" id="mapcard">
+        <div class="mapinner" id="mapinner"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:#2f6fb2;height:4px;border-radius:2px"></i> rzeki</span>
+          <span><i class="sw" style="background:#5f8c4a;clip-path:polygon(50% 0,100% 100%,0 100%)"></i> pasma górskie</span>
+          <span><i class="sw" style="background:rgba(96,150,80,.25);border:1.5px dashed #5f8c4a"></i> krainy geograficzne</span>
+          <span><i class="sw" style="background:#a8d4e8;border:1px solid #6aa8c9"></i> wody</span>
+        </div>
+        <div class="toast" id="toast"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="screen-result" class="screen">
+    <div class="card">
+      <div class="ringwrap">
+        <svg width="150" height="150" viewBox="0 0 150 150">
+          <circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="12"/>
+          <circle id="ring" cx="75" cy="75" r="62" fill="none" stroke="url(#ringgrad)" stroke-width="12"
+                  stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6"
+                  style="transition: stroke-dashoffset 1.1s ease"/>
+          <defs>
+            <linearGradient id="ringgrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffd98a"/><stop offset="1" stop-color="#f5b83d"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="num"><b id="res-pct">0%</b><span>poprawnych</span></div>
+      </div>
+      <div id="res-title"></div>
+      <div id="res-sub"></div>
+      <div class="res-stats" id="res-stats"></div>
+      <div id="res-mistakes"></div>
+      <div class="res-actions">
+        <button class="btn" id="btn-again">🔁 Jeszcze raz</button>
+        <button class="btn ghost" id="btn-menu">☰ Menu</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ================= projection ================= */
+const SCALE = 105, LON0 = 13.9, LAT0 = 55.05;
+const px = (lon) => (lon - LON0) * SCALE;
+const py = (lat) => (LAT0 - lat) * SCALE;
+const P = (lat, lon) => [px(lon), py(lat)];
+
+/* ================= poland outline (lon, lat) ================= */
+const OUTLINE = [
+  [14.18,53.90],[14.45,54.20],[15.00,54.22],[15.58,54.18],[16.20,54.45],[16.87,54.58],
+  [17.60,54.72],[18.05,54.83],[18.40,54.82],[18.60,54.76],[18.82,54.71],[18.55,54.55],
+  [18.62,54.42],[18.85,54.38],[19.30,54.37],[19.65,54.44],[19.45,54.32],[19.90,54.32],
+  [20.60,54.36],[21.30,54.34],[22.20,54.44],[22.79,54.36],[22.90,54.22],[23.20,54.12],
+  [23.65,53.95],[23.90,53.70],[23.50,53.20],[23.65,52.70],[23.90,52.30],[23.60,52.05],
+  [23.85,51.60],[24.10,51.05],[24.15,50.60],[23.90,50.40],[23.15,50.35],[22.95,49.85],[22.70,49.45],
+  [22.65,49.05],[22.55,49.00],[21.80,49.30],[21.10,49.40],[20.45,49.35],[20.10,49.13],
+  [19.80,49.40],[19.45,49.55],[18.85,49.50],[18.60,49.75],[18.05,49.90],[17.55,50.20],
+  [17.05,50.25],[16.95,50.28],[16.66,50.36],[16.39,50.47],[16.10,50.58],[15.95,50.70],
+  [15.74,50.73],[15.55,50.86],[15.35,50.91],[14.81,50.89],[15.00,51.15],[14.85,51.55],
+  [14.76,51.95],[14.65,52.30],[14.55,52.65],
+  [14.55,52.95],[14.20,53.30],[14.15,53.60]
+];
+
+/* ================= water shapes ================= */
+const WATER = {
+  zalew_szczecinski: {name:"Zalew Szczeciński", pts:[[14.32,53.85],[14.60,53.93],[14.80,53.82],[14.75,53.64],[14.45,53.60],[14.26,53.72]]},
+  zatoka_gdanska:   {name:"Zatoka Gdańska",   pts:[[18.42,54.66],[19.00,54.55],[19.55,54.48],[19.50,54.30],[18.80,54.28],[18.45,54.45]]},
+  zalew_wislany:    {name:"Zalew Wiślany",    pts:[[18.90,54.26],[19.60,54.42],[19.55,54.28],[19.10,54.18],[18.85,54.20]]},
+  zatoka_pomorska:  {name:"Zatoka Pomorska",  pts:[[14.25,53.95],[14.30,54.55],[15.60,54.55],[15.90,54.30],[14.80,53.98]]}
+};
+const ISLANDS = {
+  uznam: {name:"Uznam", pts:[[14.18,53.90],[14.40,53.98],[14.50,53.90],[14.42,53.80],[14.22,53.80]]},
+  wolin: {name:"Wolin", pts:[[14.42,53.98],[14.70,54.08],[15.02,53.98],[14.90,53.82],[14.55,53.84]]}
+};
+
+/* ================= categories & features ================= */
+const CAT_META = {
+  wyspy:   {label:"Wyspy",           icon:"🏝️"},
+  polwyspy:{label:"Półwyspy",        icon:"🏖️"},
+  zatoki:  {label:"Zatoki i zalewy", icon:"🌊"},
+  pojez:   {label:"Pojezierza",      icon:"🛶"},
+  niziny:  {label:"Niziny",          icon:"🌾"},
+  wyzyny:  {label:"Wyżyny",          icon:"🌄"},
+  kotlina: {label:"Kotlina",         icon:"🏞️"},
+  gory:    {label:"Góry",            icon:"🏔️"},
+  rzeki:   {label:"Rzeki",           icon:"💧"}
+};
+
+const FEATURES = [
+  {name:"Uznam", cat:"wyspy", type:"point", lat:53.86, lon:14.35, tol:26},
+  {name:"Wolin", cat:"wyspy", type:"point", lat:53.94, lon:14.70, tol:26},
+  {name:"Mierzeja Helska", cat:"polwyspy", type:"point", lat:54.75, lon:18.58, tol:26},
+  {name:"Mierzeja Wiślana", cat:"polwyspy", type:"point", lat:54.35, lon:19.30, tol:26},
+  {name:"Zatoka Pomorska", cat:"zatoki", type:"point", lat:54.45, lon:14.90, tol:30},
+  {name:"Zatoka Gdańska", cat:"zatoki", type:"point", lat:54.50, lon:18.90, tol:30},
+  {name:"Zalew Szczeciński", cat:"zatoki", type:"point", lat:53.78, lon:14.52, tol:26},
+  {name:"Zalew Wiślany", cat:"zatoki", type:"point", lat:54.28, lon:19.30, tol:26},
+  {name:"Pojezierze Pomorskie", cat:"pojez", type:"area", lat:53.50, lon:16.50, tol:48},
+  {name:"Pojezierze Wielkopolskie", cat:"pojez", type:"area", lat:52.65, lon:17.30, tol:44},
+  {name:"Pojezierze Mazurskie", cat:"pojez", type:"area", lat:53.85, lon:21.55, tol:48},
+  {name:"Nizina Południowowielkopolska", cat:"niziny", type:"area", lat:51.50, lon:18.30, tol:50},
+  {name:"Nizina Śląska", cat:"niziny", type:"area", lat:51.05, lon:17.20, tol:48},
+  {name:"Nizina Mazowiecka", cat:"niziny", type:"area", lat:52.20, lon:21.00, tol:48},
+  {name:"Nizina Podlaska", cat:"niziny", type:"area", lat:52.70, lon:22.60, tol:44},
+  {name:"Polesie Lubelskie", cat:"niziny", type:"area", lat:51.40, lon:23.00, tol:40},
+  {name:"Wyżyna Krakowsko-Częstochowska", cat:"wyzyny", type:"area", lat:50.45, lon:19.50, tol:44},
+  {name:"Wyżyna Śląska", cat:"wyzyny", type:"area", lat:50.30, lon:19.00, tol:40},
+  {name:"Wyżyna Lubelska", cat:"wyzyny", type:"area", lat:51.00, lon:22.50, tol:44},
+  {name:"Roztocze", cat:"wyzyny", type:"area", lat:50.50, lon:23.30, tol:38},
+  {name:"Wyżyna Kielecko-Sandomierska", cat:"wyzyny", type:"area", lat:50.80, lon:21.00, tol:46},
+  {name:"Kotlina Sandomierska", cat:"kotlina", type:"area", lat:50.40, lon:21.80, tol:46},
+  {name:"Sudety", cat:"gory", type:"point", lat:50.55, lon:16.20, tol:40},
+  {name:"Karkonosze", cat:"gory", type:"point", lat:50.76, lon:15.72, tol:26,
+   fact:"Najwyższy szczyt: Śnieżka, 1603 m n.p.m. Zręby – płaskie szczyty."},
+  {name:"Góry Stołowe", cat:"gory", type:"point", lat:50.50, lon:16.35, tol:26,
+   fact:"Bardzo płaskie szczyty, np. Szczeliniec Wielki."},
+  {name:"Karpaty", cat:"gory", type:"point", lat:49.50, lon:20.60, tol:55},
+  {name:"Tatry", cat:"gory", type:"point", lat:49.24, lon:20.00, tol:26},
+  {name:"Pieniny", cat:"gory", type:"point", lat:49.42, lon:20.35, tol:24},
+  {name:"Bieszczady", cat:"gory", type:"point", lat:49.22, lon:22.45, tol:28},
+  {name:"Wisła", cat:"rzeki", type:"river", tol:30, path:[[49.65,19.00],[49.90,19.20],[50.05,19.94],[50.20,20.55],[50.40,21.10],[50.68,21.75],[51.42,21.97],[52.23,21.01],[52.40,20.30],[52.55,19.70],[52.65,19.07],[53.01,18.60],[53.48,18.76],[53.90,18.90],[54.35,18.80]]},
+  {name:"Odra", cat:"rzeki", type:"river", tol:30, path:[[49.95,18.40],[50.10,18.20],[50.65,17.90],[50.90,17.50],[51.10,17.05],[51.60,16.40],[52.10,15.30],[52.35,14.58],[52.60,14.65],[53.40,14.60],[53.85,14.45]]},
+  {name:"Warta", cat:"rzeki", type:"river", tol:30, path:[[50.45,19.40],[50.80,19.10],[51.60,18.70],[52.20,17.90],[52.41,16.93],[52.55,15.50],[52.60,14.70]]},
+  {name:"Bug", cat:"rzeki", type:"river", tol:30, path:[[50.40,23.90],[51.00,23.60],[51.55,23.65],[52.00,23.70],[52.50,23.20],[52.40,22.65],[52.50,21.90],[52.55,21.10]]},
+  {name:"Narew", cat:"rzeki", type:"river", tol:30, path:[[53.05,23.20],[53.00,22.80],[53.15,22.10],[53.10,21.60],[52.75,21.10],[52.55,21.20]]},
+  {name:"Noteć", cat:"rzeki", type:"river", tol:28, path:[[52.90,17.80],[52.85,17.00],[52.75,16.20],[52.70,15.40]]},
+  {name:"Nysa Łużycka", cat:"rzeki", type:"river", tol:28, path:[[50.90,14.82],[51.15,15.00],[51.55,14.73],[51.95,14.76]]},
+  {name:"Pilica", cat:"rzeki", type:"river", tol:28, path:[[50.40,19.70],[50.80,20.20],[51.30,20.50],[51.75,21.20]]},
+  {name:"San", cat:"rzeki", type:"river", tol:30, path:[[49.20,22.60],[49.50,22.40],[49.78,22.87],[50.00,22.50],[50.40,21.90],[50.55,21.85]]},
+  {name:"Wieprz", cat:"rzeki", type:"river", tol:28, path:[[50.55,23.00],[50.90,22.90],[51.20,22.60],[51.60,21.90],[51.65,21.75]]},
+  {name:"Bóbr", cat:"rzeki", type:"river", tol:28, path:[[50.85,15.95],[51.10,15.60],[51.26,15.55],[51.62,15.30],[52.00,14.85]]},
+  {name:"Dunajec", cat:"rzeki", type:"river", tol:28, path:[[49.30,20.05],[49.55,20.30],[49.60,20.70],[49.90,20.60],[50.20,20.75]]},
+  {name:"Biebrza", cat:"rzeki", type:"river", tol:28, path:[[53.95,23.40],[53.60,23.00],[53.30,22.40],[53.20,22.38]]},
+  {name:"Nogat", cat:"rzeki", type:"river", tol:26, path:[[53.55,19.05],[53.85,19.20],[54.20,19.40],[54.30,19.35]]}
+];
+
+/* ================= svg helpers ================= */
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function polyPath(pts, close) {
+  return pts.map((p,i)=>(i?"L":"M")+px(p[0]).toFixed(1)+" "+py(p[1]).toFixed(1)).join(" ")+(close?" Z":"");
+}
+
+let svg = null;
+
+function buildMap() {
+  const defs = el("defs", {}, svg);
+  const sea = el("linearGradient", {id:"seaGrad", x1:"0", y1:"0", x2:"0", y2:"1"}, defs);
+  el("stop", {offset:"0", "stop-color":"#d6edf7"}, sea);
+  el("stop", {offset:"1", "stop-color":"#b5d9ea"}, sea);
+  const land = el("linearGradient", {id:"landGrad", x1:"0", y1:"0", x2:"0", y2:"1"}, defs);
+  el("stop", {offset:"0", "stop-color":"#faf1da"}, land);
+  el("stop", {offset:"1", "stop-color":"#efe0bd"}, land);
+  const mt = el("linearGradient", {id:"mtGrad", x1:"0", y1:"0", x2:"0", y2:"1"}, defs);
+  el("stop", {offset:"0", "stop-color":"#7fa36b"}, mt);
+  el("stop", {offset:"1", "stop-color":"#54764a"}, mt);
+
+  const g = el("g", {}, svg);
+  el("rect", {x:-2, y:-2, width:1094, height:664, fill:"url(#seaGrad)"}, g);
+
+  /* soft halo under the border */
+  el("path", {d: polyPath(OUTLINE, true), fill:"#ffffff", opacity:0.55,
+    transform:"translate(0,2.5)", "stroke":"none"}, g);
+  el("path", {d: polyPath(OUTLINE, true), fill:"url(#landGrad)",
+    stroke:"#b3a184", "stroke-width":2.2, "stroke-linejoin":"round",
+    style:"filter: drop-shadow(0 6px 10px rgba(20,45,70,0.25))"}, g);
+
+  for (const k in WATER)
+    el("path", {d: polyPath(WATER[k].pts, true), fill:"#a8d4e8",
+      stroke:"#6aa8c9", "stroke-width":1.6, "stroke-linejoin":"round"}, g);
+  for (const k in ISLANDS)
+    el("path", {d: polyPath(ISLANDS[k].pts, true), fill:"url(#landGrad)",
+      stroke:"#b3a184", "stroke-width":1.8}, g);
+
+  /* sea caption */
+  const seaTxt = el("text", {x: px(16.9), y: py(54.95), "text-anchor":"middle",
+    "font-size":"21", "letter-spacing":"7", fill:"#7fa8c2", "font-weight":"700",
+    "font-style":"italic", "font-family":"Georgia, serif"}, g);
+  seaTxt.textContent = "M O R Z E   B A Ł T Y C K I E";
+
+  /* regions */
+  for (const f of FEATURES) if (f.type === "area")
+    el("circle", {class:"feat-region", cx:px(f.lon), cy:py(f.lat), r:f.tol*0.9,
+      fill:"rgba(96,150,80,0.16)", stroke:"#5f8c4a", "stroke-width":1.6,
+      "stroke-dasharray":"7 5"}, g);
+
+  /* rivers: glow + core */
+  for (const f of FEATURES) if (f.type === "river") {
+    el("path", {d: polyPath(f.path, false), fill:"none", stroke:"#9cc7e8",
+      "stroke-width":7.5, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:0.55}, g);
+    el("path", {d: polyPath(f.path, false), fill:"none", stroke:"#2f6fb2",
+      "stroke-width":3.6, "stroke-linecap":"round", "stroke-linejoin":"round"}, g);
+  }
+
+  /* mountains */
+  for (const f of FEATURES) if (f.type === "point" && f.cat === "gory") {
+    const x = px(f.lon), y = py(f.lat);
+    el("path", {d:`M${x-13} ${y+9} L${x} ${y-12} L${x+13} ${y+9} Z`,
+      fill:"url(#mtGrad)", stroke:"#3c5a30", "stroke-width":1.6, "stroke-linejoin":"round"}, g);
+    el("path", {d:`M${x-5} ${y-3.6} L${x} ${y-12} L${x+5} ${y-3.6} L${x+2.5} ${y-1.5} L${x} ${y-4} L${x-2.5} ${y-1.5} Z`,
+      fill:"#ffffff", opacity:0.92}, g);
+  }
+
+  /* scale bar + compass */
+  const sx = 40, sy = 636;
+  el("line", {x1:sx, y1:sy, x2:sx+95, y2:sy, stroke:"#4d6478", "stroke-width":3}, g);
+  el("line", {x1:sx, y1:sy-5, x2:sx, y2:sy+5, stroke:"#4d6478", "stroke-width":3}, g);
+  el("line", {x1:sx+95, y1:sy-5, x2:sx+95, y2:sy+5, stroke:"#4d6478", "stroke-width":3}, g);
+  const sc = el("text", {x:sx+47, y:sy-10, "text-anchor":"middle", "font-size":"13",
+    fill:"#4d6478", "font-weight":"600", "font-family":"Segoe UI, sans-serif"}, g);
+  sc.textContent = "100 km";
+  const cx = 1052, cy = 46;
+  el("path", {d:`M${cx} ${cy-22} L${cx+7} ${cy+8} L${cx} ${cy+2} L${cx-7} ${cy+8} Z`,
+    fill:"#4d6478"}, g);
+  const nc = el("text", {x:cx, y:cy+24, "text-anchor":"middle", "font-size":"13",
+    fill:"#4d6478", "font-weight":"700", "font-family":"Segoe UI, sans-serif"}, g);
+  nc.textContent = "N";
+
+  el("g", {id:"markerlayer"}, g);
+  el("g", {id:"labellayer", style:"display:none"}, g);
+}
+
+function addMarker(f, color, text, atClick) {
+  const layer = svg.querySelector("#markerlayer");
+  const x = atClick ? f._cx : px(f.lon);
+  const y = atClick ? f._cy : py(f.lat);
+  const g = el("g", {class:"marker-pop"}, layer);
+  el("circle", {cx:x, cy:y, r:8.5, fill:color, stroke:"#fff", "stroke-width":2.5, opacity:0.95}, g);
+  if (text) {
+    el("text", {x:x+13, y:y+5, "font-size":"15.5", "font-weight":"800", fill:color,
+      "paint-order":"stroke", stroke:"#fff", "stroke-width":4, "stroke-linejoin":"round",
+      "font-family":"Segoe UI, sans-serif"}, g).textContent = text;
+  }
+}
+
+function toggleLabels(show) {
+  const layer = svg.querySelector("#labellayer");
+  layer.style.display = show ? "" : "none";
+  layer.innerHTML = "";
+  if (!show) return;
+  const put = (x, y, txt, cls) => {
+    const t = el("text", {x, y, "text-anchor":"middle", class:"maplabel"+(cls?" "+cls:"")}, layer);
+    t.textContent = txt;
+  };
+  for (const f of FEATURES) {
+    if (f.type === "river") {
+      const m = f.path[Math.floor(f.path.length/2)];
+      put(px(m[1]), py(m[0])-10, f.name);
+    } else {
+      put(px(f.lon), py(f.lat)-16, f.name);
+    }
+  }
+  for (const k in WATER) {
+    const p = WATER[k].pts[0];
+    put(px(p[0]), py(p[1])+18, WATER[k].name, "waterlabel");
+  }
+  for (const k in ISLANDS) {
+    const p = ISLANDS[k].pts[0];
+    put(px(p[0])+34, py(p[1])+26, ISLANDS[k].name);
+  }
+}
+
+/* ================= quiz logic ================= */
+const $ = (id) => document.getElementById(id);
+let quiz = [], qi = 0, good = 0, bad = 0, streak = 0, bestStreak = 0, mistakes = [];
+let answering = false, learnMode = false;
+
+function dist(a, b) { return Math.hypot(a[0]-b[0], a[1]-b[1]); }
+function distToSeg(p, a, b) {
+  const vx = b[0]-a[0], vy = b[1]-a[1], wx = p[0]-a[0], wy = p[1]-a[1];
+  const L2 = vx*vx + vy*vy;
+  let t = L2 ? (wx*vx + wy*vy)/L2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(a[0]+t*vx-p[0], a[1]+t*wy-p[1]);
+}
+function checkAnswer(f, cx, cy) {
+  const p = [cx, cy];
+  if (f.type !== "river") return dist(p, [px(f.lon), py(f.lat)]) <= f.tol;
+  const pts = f.path.map(q => P(q[0], q[1]));
+  for (let i = 0; i < pts.length-1; i++)
+    if (distToSeg(p, pts[i], pts[i+1]) <= f.tol) return true;
+  return false;
+}
+function shuffle(a) {
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+
+function setStats() {
+  $("s-good").textContent = good;
+  $("s-bad").textContent = bad;
+  $("s-fire").textContent = streak;
+  $("streakbox").classList.toggle("hot", streak >= 3);
+}
+function setProgress() {
+  $("p-now").textContent = "Pytanie " + Math.min(qi+1, quiz.length);
+  $("p-total").textContent = "z " + quiz.length;
+  $("p-fill").style.width = (quiz.length ? (qi/quiz.length*100) : 0) + "%";
+}
+function setFeedback(kind, html) {
+  const fb = $("feedback");
+  fb.className = kind || "";
+  fb.innerHTML = html || "";
+}
+
+function startQuiz(cats) {
+  quiz = shuffle(FEATURES.filter(f => cats.has(f.cat)));
+  qi = 0; good = 0; bad = 0; streak = 0; bestStreak = 0; mistakes = [];
+  learnMode = false;
+  $("panel").classList.remove("learn");
+  $("tag").textContent = "Quiz";
+  svg.classList.add("quizzing");
+  toggleLabels(false);
+  svg.querySelector("#markerlayer").innerHTML = "";
+  $("progresswrap").style.display = "";
+  $("stats").style.display = "";
+  showScreen("screen-game");
+  setStats();
+  nextQuestion();
+}
+
+function nextQuestion() {
+  if (qi >= quiz.length) return endQuiz();
+  answering = true;
+  const f = quiz[qi];
+  $("question").innerHTML =
+    'Gdzie na mapie jest <span class="hl">' + f.name + '</span>?';
+  setProgress();
+  setFeedback("", "👆 Kliknij miejsce na mapie");
+}
+
+function svgPoint(ev) {
+  const rect = svg.getBoundingClientRect();
+  const vb = svg.viewBox.baseVal;
+  return [(ev.clientX - rect.left)/rect.width*vb.width,
+          (ev.clientY - rect.top)/rect.height*vb.height];
+}
+
+function onMapClick(ev) {
+  if (learnMode) {
+    const [cx, cy] = svgPoint(ev);
+    let best = null, bd = 1e9;
+    for (const f of FEATURES) {
+      const d = dist([cx,cy], [px(f.lon), py(f.lat)]);
+      if (d < bd) { bd = d; best = f; }
+    }
+    if (best && best.fact) {
+      const t = $("toast");
+      t.innerHTML = "💡 <b>" + best.name + "</b>: " + best.fact;
+      t.classList.add("show");
+      clearTimeout(t._h);
+      t._h = setTimeout(() => t.classList.remove("show"), 6000);
+    }
+    return;
+  }
+  if (!answering || qi >= quiz.length) return;
+  const [cx, cy] = svgPoint(ev);
+  answering = false;
+  const f = quiz[qi];
+  const ok = checkAnswer(f, cx, cy);
+  if (ok) {
+    good++; streak++; bestStreak = Math.max(bestStreak, streak);
+    setFeedback("good", "✔ <b>Dobrze!</b> To " + f.name + ".");
+    addMarker(f, "#1fa855", f.name);
+  } else {
+    bad++; streak = 0; mistakes.push(f.name);
+    setFeedback("bad", "✘ <b>Nie!</b> " + f.name + " znajduje się tutaj ⬇");
+    addMarker({_cx:cx, _cy:cy}, "#e23b3b", null, true);
+    addMarker(f, "#1fa855", f.name);
+    const mc = $("mapcard");
+    mc.classList.remove("shake");
+    void mc.offsetWidth;
+    mc.classList.add("shake");
+  }
+  setStats();
+  qi++;
+  $("p-fill").style.width = (qi/quiz.length*100) + "%";
+  $("p-now").textContent = "Pytanie " + Math.min(qi+1, quiz.length);
+  setTimeout(ok ? endQuizOrNext(1000) : endQuizOrNext(2400), 0);
+}
+function endQuizOrNext(delay) {
+  return () => { qi < quiz.length ? setTimeout(nextQuestion, delay) : setTimeout(endQuiz, delay); };
+}
+
+function grade(pct) {
+  if (pct === 100) return ["🏆", "Perfekcyjnie! Znasz mapę Polski na pamięć!"];
+  if (pct >= 80)  return ["🎉", "Świetny wynik! Jeszcze tylko drobne poprawki."];
+  if (pct >= 60)  return ["👍", "Nieźle! Powtórz miejsca z listy poniżej."];
+  if (pct >= 40)  return ["💪", "Trzeba jeszcze popracować – ale idzie!"];
+  return ["📚", "Czas na tryb nauki – i jeszcze jedna runda!"];
+}
+
+function endQuiz() {
+  svg.classList.remove("quizzing");
+  const pct = quiz.length ? Math.round(good/quiz.length*100) : 0;
+  const [em, msg] = grade(pct);
+  $("res-pct").textContent = pct + "%";
+  $("res-title").textContent = em + " " + (pct === 100 ? "Wynik idealny!" : "Koniec quizu!");
+  $("res-sub").textContent = msg;
+  $("res-stats").innerHTML =
+    '<span class="res-chip">✅ ' + good + ' trafień</span>' +
+    '<span class="res-chip">❌ ' + bad + ' pomyłek</span>' +
+    '<span class="res-chip">🔥 najdłuższa seria: ' + bestStreak + '</span>';
+  const rm = $("res-mistakes");
+  rm.className = mistakes.length ? "" : "ok";
+  rm.innerHTML = mistakes.length
+    ? "Do powtórki: <b>" + mistakes.join(", ") + "</b>"
+    : "🏆 Bez ani jednego błędu!";
+  showScreen("screen-result");
+  const ring = $("ring");
+  ring.style.strokeDashoffset = 389.6;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ring.style.strokeDashoffset = 389.6 * (1 - pct/100);
+  }));
+  if (pct >= 80) confetti();
+}
+
+function confetti() {
+  const card = document.querySelector("#screen-result .card");
+  const colors = ["#f5b83d","#3ddc84","#4da3e8","#ff6b6b","#c792ea","#ffd98a"];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement("i");
+    c.className = "confetti";
+    c.style.left = Math.random()*100 + "%";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = (2.2 + Math.random()*1.8) + "s";
+    c.style.animationDelay = (Math.random()*0.6) + "s";
+    c.style.width = (6 + Math.random()*6) + "px";
+    c.style.height = (9 + Math.random()*8) + "px";
+    card.appendChild(c);
+    setTimeout(() => c.remove(), 4800);
+  }
+}
+
+function showLearnMode() {
+  learnMode = true;
+  quiz = []; qi = 0; good = 0; bad = 0; streak = 0; mistakes = [];
+  $("panel").classList.add("learn");
+  $("tag").textContent = "Tryb nauki";
+  $("question").innerHTML = "📖 Wszystkie miejsca na mapie";
+  $("progresswrap").style.display = "none";
+  $("stats").style.display = "none";
+  setFeedback("info", "Kliknij górę 🏔️, aby zobaczyć ciekawostkę (np. o Karkonoszach)");
+  svg.classList.remove("quizzing");
+  toggleLabels(true);
+  svg.querySelector("#markerlayer").innerHTML = "";
+  showScreen("screen-game");
+}
+
+function backToMenu() {
+  learnMode = false;
+  $("toast").classList.remove("show");
+  showScreen("screen-start");
+}
+
+/* ================= init ================= */
+window.addEventListener("DOMContentLoaded", () => {
+  svg = el("svg", {viewBox:"0 0 1090 660", xmlns:NS}, null);
+  $("mapinner").appendChild(svg);
+  buildMap(svg);
+  svg.addEventListener("click", onMapClick);
+
+  const catsDiv = $("cats");
+  const selected = new Set(Object.keys(CAT_META));
+  const counts = {};
+  FEATURES.forEach(f => counts[f.cat] = (counts[f.cat]||0)+1);
+  for (const key in CAT_META) {
+    const c = document.createElement("div");
+    c.className = "cat on";
+    c.innerHTML = '<span class="em">' + CAT_META[key].icon + '</span>' +
+                  CAT_META[key].label + '<span class="n">' + counts[key] + '</span>';
+    c.onclick = () => {
+      if (selected.has(key)) { selected.delete(key); c.classList.remove("on"); }
+      else { selected.add(key); c.classList.add("on"); }
+    };
+    catsDiv.appendChild(c);
+  }
+  $("btn-all").onclick = () => {
+    Object.keys(CAT_META).forEach(k => selected.add(k));
+    [...catsDiv.children].forEach(c => c.classList.add("on"));
+  };
+  $("btn-none").onclick = () => {
+    selected.clear();
+    [...catsDiv.children].forEach(c => c.classList.remove("on"));
+  };
+  $("btn-start").onclick = () => { if (selected.size) startQuiz(new Set(selected)); };
+  $("btn-learn").onclick = showLearnMode;
+  $("btn-quit").onclick = backToMenu;
+  $("btn-menu").onclick = backToMenu;
+  $("btn-again").onclick = () => startQuiz(new Set(quiz.map(f => f.cat)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $("screen-game").classList.contains("active")) backToMenu();
+  });
+});
+</script>
+</body>
+</html>
