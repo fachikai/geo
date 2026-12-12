@@ -179,6 +179,9 @@ select option { background: var(--card-solid); color: var(--ink); }
   box-shadow: var(--shadow); border: 1px solid var(--card-border); }
 #quiz-map, #edit-map { position: absolute; inset: 0; }
 .leaflet-container { background: var(--leaflet-bg); font-family: inherit; }
+.leaflet-layer.map-tiles-dark .leaflet-tile {
+  filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9);
+}
 
 .maphead {
   position: absolute; top: 12px; right: 12px; z-index: 1000;
