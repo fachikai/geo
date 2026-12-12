@@ -52,7 +52,7 @@ nie wymaga kont użytkowników ani przechowywania tokenów w aplikacji.
 | 🛰️ Satelita | zobacz teren z lotu ptaka |
 | ⛰️ Wysokościowa (OpenTopoMap) | ukształtowanie terenu, wysokość |
 | 🌿 Fizyczna | roślinność i formy fizycznogeograficzne |
-| 🖤 Ciemna (rzeki i granice) | ciemny styl z kafli OpenStreetMap |
+| 🖤 Testowa (tylko rzeki i granice) | bez dróg ani nazw miejsc; rzeki i granice z OpenFreeMap |
 
 ## Uruchomienie lokalnie
 ```bash
@@ -72,7 +72,7 @@ Wymagane jednorazowo: *Settings → Pages → Source: **GitHub Actions***.
 Progressive Web App (manifest + wersjonowany service worker – działa offline po pierwszym
 uruchomieniu i pobiera nową wersję aplikacji z pominięciem poprzedniego cache).
 Dane geograficzne: [OpenStreetMap](https://www.openstreetmap.org/copyright) (Nominatim, Overpass API),
-kafle Esri/OpenTopoMap/OpenStreetMap.
+kafle Esri/OpenTopoMap/OpenStreetMap oraz wektorowe dane OpenFreeMap.
 
 ## Źródło wbudowanego quizu
 Miejsca pochodzą z notatek ucznia do kartkówki z mapy Polski (2 listopada):
