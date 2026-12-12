@@ -15,17 +15,23 @@ export function renderHome() {
   grid.innerHTML = "";
   for (const q of allQuizzes()) {
     const card = document.createElement("div");
-    card.className = "quiz-card card";
+    card.className = "quiz-card card" + (q.id === "builtin" ? " featured-quiz" : "");
     const catInfo = {};
     q.features.forEach(f => catInfo[f.cat] = (catInfo[f.cat] || 0) + 1);
     const catTxt = Object.keys(catInfo).map(k => (CAT_ICON[k] || "📍") + " " + catInfo[k]).join(" · ");
     const st = statsFor(q.id);
     const due = dueReviewCount(q.id, q.features);
+    const topicCount = Object.keys(catInfo).length;
     card.innerHTML =
+      (q.id === "builtin" ? '<span class="featured-caption">PLAN NA DZIŚ · KARTKÓWKA</span>' : "") +
       '<span class="badge">' + (q.builtin ? "wbudowany" : "własny") + "</span>" +
       '<div class="qhead"><span class="qicon">' + (q.icon || "🗺️") + "</span>" +
       '<div><div class="qname">' + esc(q.name) + "</div>" +
-      '<div class="qmeta">' + q.features.length + " miejsc · " + catTxt + "</div></div></div>" +
+      '<div class="qmeta">' + q.features.length + " miejsc · " +
+      (q.id === "builtin" ? topicCount + " tematów" : catTxt) + "</div></div></div>" +
+      (q.id === "builtin"
+        ? '<p class="featured-description">Wyspy, zatoki, krainy geograficzne, góry i rzeki — cały zakres z notatek w jednym miejscu.</p>'
+        : "") +
       '<div class="qreview">📚 ' + due + " " +
       (due === 1 ? "fiszka do nauki" : due % 10 >= 2 && due % 10 <= 4 && (due % 100 < 12 || due % 100 > 14)
         ? "fiszki do nauki" : "fiszek do nauki") + "</div>" +
@@ -66,6 +72,14 @@ export function renderHome() {
     '<span style="color:var(--ink-dim);font-size:0.83rem">klikaj mapę, szukaj w OSM,<br>generuj zestawy miejsc</span>';
   add.onclick = () => openEditor(null);
   grid.appendChild(add);
+  const builtin = allQuizzes().find(q => q.id === "builtin");
+  if (builtin) {
+    $("hero-place-count").textContent = builtin.features.length;
+    $("hero-topic-count").textContent = new Set(builtin.features.map(f => f.cat)).size;
+    $("hero-due-count").textContent = dueReviewCount(builtin.id, builtin.features);
+  }
+  $("btn-hero-study").onclick = () => openStudySetup("builtin");
+  $("btn-hero-test").onclick = () => openQuizSetup("builtin");
   renderMapRepository();
 }
 

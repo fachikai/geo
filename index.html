@@ -12,7 +12,7 @@
 
 <header>
   <h1 id="brand">🌍 GeoLekcja</h1>
-  <p>Ucz się geografii, klikając po prawdziwej mapie OSM</p>
+  <p>Trenuj mapę. Zapamiętuj miejsca. Podejdź pewnie do kartkówki.</p>
   <div class="hdr-tools">
     <button class="iconbtn" id="btn-theme" title="Motyw jasny/ciemny">🌙</button>
     <button class="iconbtn" id="btn-sound" title="Dźwięki">🔊</button>
@@ -23,10 +23,36 @@
 <main>
   <!-- ============ HOME ============ -->
   <section id="screen-home" class="screen active">
-    <div class="hero">
-      <h2>Wybierz quiz albo stwórz własny</h2>
-      <p>Ucz się z fiszkami i powtórkami, trenuj lokalizację na mapie albo sprawdź się w teście.
-         Twórz własne mapy, korzystaj z zestawów społeczności i udostępniaj je innym.</p>
+    <section class="study-hero" aria-labelledby="hero-title">
+      <div class="study-hero-copy">
+        <p class="eyebrow">GEOLEKCJA <span>•</span> TWOJA PRZESTRZEŃ DO NAUKI</p>
+        <h2 id="hero-title">Pewniej na mapie.<br><span>Pewniej na kartkówce.</span></h2>
+        <p class="hero-description">Najpierw przypomnij sobie położenie, potem sprawdź je na mapie.
+          Krótkie sesje i powtórki pomagają zapamiętać więcej.</p>
+        <div class="hero-actions">
+          <button class="btn" id="btn-hero-study">📚 Zacznij naukę</button>
+          <button class="btn ghost" id="btn-hero-test">🎯 Sprawdź się</button>
+        </div>
+        <div class="hero-metrics" aria-label="Zakres kartkówki">
+          <span><b id="hero-place-count">43</b><small>miejsca</small></span>
+          <span><b id="hero-topic-count">9</b><small>tematów</small></span>
+          <span><b id="hero-due-count">43</b><small>do powtórki</small></span>
+        </div>
+      </div>
+      <div class="hero-atlas" aria-hidden="true">
+        <div class="atlas-grid"></div>
+        <div class="atlas-contour contour-a"></div>
+        <div class="atlas-contour contour-b"></div>
+        <div class="atlas-pin pin-a">🏔️</div>
+        <div class="atlas-pin pin-b">💧</div>
+        <div class="atlas-pin pin-c">🌊</div>
+        <div class="atlas-label">POLSKA<br><span>52°N · 19°E</span></div>
+        <div class="atlas-orbit"></div>
+      </div>
+    </section>
+    <div class="library-heading">
+      <div><p class="eyebrow">TWOJA NAUKA</p><h2>Mapy i zestawy</h2></div>
+      <p>Wróć do powtórek albo dodaj własny zestaw.</p>
     </div>
     <div class="quiz-grid" id="quiz-grid"></div>
     <div class="home-tools">
