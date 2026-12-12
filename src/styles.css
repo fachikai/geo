@@ -158,6 +158,20 @@ select option { background: var(--card-solid); color: var(--ink); }
 }
 .home-tools select, .home-tools input { width: auto; }
 .lbl { color: var(--ink-dim); font-size: 0.85rem; font-weight: 700; }
+.repository { margin: 0 0 22px; }
+.repository-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+.repository-head h2 { font-size: 1.15rem; font-weight: 900; }
+.repository-head p, .repository-help { color: var(--ink-dim); font-size: 0.84rem; font-weight: 600; }
+.repository-head input { max-width: 260px; }
+.repository-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.repository-card { padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.repository-card-head { display: flex; align-items: center; gap: 10px; }
+.repository-card h3 { font-size: 0.98rem; font-weight: 900; }
+.repository-description { color: var(--ink-dim); font-size: 0.84rem; font-weight: 600; min-height: 2.4em; }
+.repository-empty { color: var(--ink-dim); font-size: 0.9rem; font-weight: 700; padding: 10px 0; }
+.repository-help { margin-top: 11px; }
+.repository-help a { color: var(--brand-2); font-weight: 800; }
+#feedback small { font-size: 0.82rem; font-weight: 700; }
 
 /* ===== FULL-MAP SCREENS (quiz + editor) ===== */
 .map-full { position: relative; flex: 1; min-height: 480px; border-radius: var(--radius); overflow: hidden;
@@ -349,4 +363,8 @@ select option { background: var(--card-solid); color: var(--ink); }
   .hud.tl { width: calc(100% - 24px); }
   .panel { width: calc(100% - 24px); }
   .map-full { min-height: 60vh; }
+}
+@media (max-width: 560px) {
+  .repository-head { align-items: stretch; flex-direction: column; }
+  .repository-head input { max-width: none; }
 }

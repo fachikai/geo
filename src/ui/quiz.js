@@ -2,7 +2,7 @@
 
 import { L, getMap, fitToFeatures } from "../core/map.js";
 import { CAT_META } from "../data.js";
-import { state, recordResult } from "../store.js";
+import { state, recordResult, getQuiz } from "../store.js";
 import { distToFeatureKm, featureCenter, normalizeName } from "../core/geo.js";
 import { $, esc, showScreen, shuffle, confetti } from "./dom.js";
 import { sfx } from "../core/sound.js";
@@ -126,7 +126,7 @@ function timeUp() {
   const f = quiz.list[quiz.qi];
   quiz.bad++; quiz.streak = 0; quiz.mistakes.push(f.name);
   sfx.bad();
-  setFeedback("bad", "⏰ <b>Czas minął!</b> To: " + esc(f.name));
+  setFeedback("bad", "⏰ <b>Czas minął!</b> To: " + esc(f.name) + factFeedback(f));
   revealAnswer(f, true);
   setStats();
   advance(false);
@@ -252,17 +252,21 @@ function gradeAnswer(f, ok, badMsg, clickLatLng) {
   if (ok) {
     quiz.good++; quiz.streak++; quiz.best = Math.max(quiz.best, quiz.streak);
     sfx.good();
-    setFeedback("good", "✔ <b>Dobrze!</b> " + esc(f.name));
+    setFeedback("good", "✔ <b>Dobrze!</b> " + esc(f.name) + factFeedback(f));
   } else {
     quiz.bad++; quiz.streak = 0; quiz.mistakes.push(f.name);
     sfx.bad();
-    setFeedback("bad", badMsg || "✘ <b>Nie!</b>");
+    setFeedback("bad", (badMsg || "✘ <b>Nie!</b>") + factFeedback(f));
     if (clickLatLng)
       L.circleMarker(clickLatLng, {radius: 7, color: "#e23b3b", weight: 3, fillOpacity: 0.9, className: "marker-pop"}).addTo(quiz.layer);
   }
   revealAnswer(f, !ok);
   setStats();
   advance(ok);
+}
+
+function factFeedback(f) {
+  return f.fact ? "<br><small>" + esc(f.fact) + "</small>" : "";
 }
 
 function revealAnswer(f, withName) {

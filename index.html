@@ -28,6 +28,20 @@
       <p>Własne quizy tworzysz klikając w mapę, szukając miejsc w OSM albo pobierając gotowe zestawy
          (miasta, rzeki, szczyty, jeziora) z OpenStreetMap dla dowolnego obszaru. Udostępniaj quizy linkiem.</p>
     </div>
+    <section class="repository" aria-labelledby="repository-title">
+      <div class="repository-head">
+        <div>
+          <h2 id="repository-title">🗺️ Repozytorium map</h2>
+          <p id="repository-status" role="status">Ładowanie map społeczności…</p>
+        </div>
+        <input id="repository-search" type="search" aria-label="Szukaj w repozytorium map"
+               placeholder="Szukaj map…" autocomplete="off">
+      </div>
+      <div class="repository-grid" id="repository-grid"></div>
+      <p class="repository-help">Dodaj własną mapę: wyeksportuj ją z karty quizu i zgłoś plik do
+        <a href="https://github.com/fachikai/geo/tree/main/public/maps" target="_blank" rel="noopener noreferrer">repozytorium na GitHubie</a>.
+        Zasady publikacji znajdziesz w README.</p>
+    </section>
     <div class="quiz-grid" id="quiz-grid"></div>
     <div class="home-tools">
       <label class="lbl">Domyślna mapa:</label>

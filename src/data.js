@@ -45,7 +45,7 @@ export const OSM_PRESETS = {
   stolice: {label:"🏛️ Stolice państw",       q:'relation[boundary=administrative][admin_level=2]["name:pl"]', max:15}
 };
 
-export const BUILTIN = {id:"builtin", name:"Polska – kartkówka", icon:"🇵🇱", builtin:true, features:[
+export const BUILTIN = {id:"builtin", name:"Na kartkówce – mapa Polski", icon:"🇵🇱", builtin:true, features:[
   {name:"Uznam", cat:"inne", type:"point", lat:53.86, lon:14.35, tol:26},
   {name:"Wolin", cat:"inne", type:"point", lat:53.94, lon:14.70, tol:26},
   {name:"Mierzeja Helska", cat:"inne", type:"point", lat:54.75, lon:18.58, tol:26},
@@ -70,9 +70,9 @@ export const BUILTIN = {id:"builtin", name:"Polska – kartkówka", icon:"🇵�
   {name:"Kotlina Sandomierska", cat:"region", type:"point", lat:50.40, lon:21.80, tol:46},
   {name:"Sudety", cat:"gora", type:"point", lat:50.55, lon:16.20, tol:40},
   {name:"Karkonosze", cat:"gora", type:"point", lat:50.76, lon:15.72, tol:26,
-   fact:"Najwyższy szczyt: Śnieżka, 1603 m n.p.m. Zręby – płaskie szczyty."},
+   fact:"Najwyższy szczyt to Śnieżka (1603 m n.p.m.). W Karkonoszach występują zręby o płaskich wierzchowinach."},
   {name:"Góry Stołowe", cat:"gora", type:"point", lat:50.50, lon:16.35, tol:26,
-   fact:"Bardzo płaskie szczyty, np. Szczeliniec Wielki."},
+   fact:"Góry Stołowe mają bardzo płaskie szczyty, np. Szczeliniec Wielki."},
   {name:"Karpaty", cat:"gora", type:"point", lat:49.50, lon:20.60, tol:55},
   {name:"Tatry", cat:"gora", type:"point", lat:49.24, lon:20.00, tol:26},
   {name:"Pieniny", cat:"gora", type:"point", lat:49.42, lon:20.35, tol:24},
