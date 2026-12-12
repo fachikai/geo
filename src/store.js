@@ -13,7 +13,7 @@ function migrateOld() {
 
 function load() {
   const base = {quizzes: [], style: "standard", theme: "dark", sound: true,
-                timer: 0, mode: "find", stats: {}};
+                timer: 0, mode: "find", stats: {}, review: {}};
   try {
     const s = JSON.parse(localStorage.getItem(LS_KEY));
     if (s && Array.isArray(s.quizzes)) return {...base, ...s};
@@ -54,4 +54,30 @@ export function recordResult(quizId, pct, avgSec) {
 }
 export function statsFor(quizId) {
   return state.stats[quizId] || null;
+}
+
+export function reviewFor(quizId, featureName) {
+  return state.review[quizId]?.[featureName] || {repetitions: 0, dueAt: 0};
+}
+
+export function recordReview(quizId, featureName, recalled) {
+  state.review[quizId] ||= {};
+  const previous = reviewFor(quizId, featureName);
+  const repetitions = recalled ? previous.repetitions + 1 : 0;
+  const intervals = [1, 3, 7, 14, 30];
+  const intervalDays = recalled ? intervals[Math.min(repetitions - 1, intervals.length - 1)] : 0;
+  const dueAt = recalled ? Date.now() + intervalDays * 86400000 : 0;
+  state.review[quizId][featureName] = {
+    repetitions,
+    dueAt,
+    reviews: (previous.reviews || 0) + 1,
+    lapses: (previous.lapses || 0) + (recalled ? 0 : 1)
+  };
+  saveState();
+  return {repetitions, dueAt, intervalDays};
+}
+
+export function dueReviewCount(quizId, features) {
+  const now = Date.now();
+  return features.filter(feature => reviewFor(quizId, feature.name).dueAt <= now).length;
 }

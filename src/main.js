@@ -8,11 +8,12 @@ import { STYLES } from "./data.js";
 import { state, saveState } from "./store.js";
 import { $, showScreen, toast } from "./ui/dom.js";
 import { renderHome, initHomeControls, importFromHash, importFromPaste } from "./ui/home.js";
-import { onQuizClick, answerByNumber, quiz } from "./ui/quiz.js";
+import { onQuizClick, answerByNumber, replayQuiz, cancelQuiz, quiz } from "./ui/quiz.js";
 import { openEditor, initEditor } from "./ui/editor.js";
 import { setSound } from "./core/sound.js";
 
 function goHome() {
+  cancelQuiz();
   renderHome();
   showScreen("screen-home");
 }
@@ -48,6 +49,7 @@ window.addEventListener("DOMContentLoaded", () => {
   $("btn-quit-quiz").onclick = goHome;
   $("btn-quit-editor").onclick = goHome;
   $("btn-menu").onclick = goHome;
+  $("btn-again").onclick = replayQuiz;
   $("modal-close").onclick = () => document.getElementById("modal").classList.add("hidden");
   $("modal").addEventListener("click", e => {
     if (e.target.id === "modal") e.target.classList.add("hidden");

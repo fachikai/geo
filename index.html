@@ -25,8 +25,19 @@
   <section id="screen-home" class="screen active">
     <div class="hero">
       <h2>Wybierz quiz albo stwórz własny</h2>
-      <p>Własne quizy tworzysz klikając w mapę, szukając miejsc w OSM albo pobierając gotowe zestawy
-         (miasta, rzeki, szczyty, jeziora) z OpenStreetMap dla dowolnego obszaru. Udostępniaj quizy linkiem.</p>
+      <p>Ucz się z fiszkami i powtórkami, trenuj lokalizację na mapie albo sprawdź się w teście.
+         Twórz własne mapy, korzystaj z zestawów społeczności i udostępniaj je innym.</p>
+    </div>
+    <div class="quiz-grid" id="quiz-grid"></div>
+    <div class="home-tools">
+      <label class="lbl">Domyślna mapa:</label>
+      <select id="home-style"></select>
+      <label class="lbl">Tryb gry:</label>
+      <select id="home-mode"></select>
+      <button class="btn ghost small" id="btn-export">⬇ Eksport</button>
+      <button class="btn ghost small" id="btn-import">⬆ Import</button>
+      <button class="btn ghost small" id="btn-paste">📋 Wklej kod</button>
+      <input type="file" id="import-file" accept=".json" style="display:none">
     </div>
     <section class="repository" aria-labelledby="repository-title">
       <div class="repository-head">
@@ -42,17 +53,6 @@
         <a href="https://github.com/fachikai/geo/tree/main/public/maps" target="_blank" rel="noopener noreferrer">repozytorium na GitHubie</a>.
         Zasady publikacji znajdziesz w README.</p>
     </section>
-    <div class="quiz-grid" id="quiz-grid"></div>
-    <div class="home-tools">
-      <label class="lbl">Domyślna mapa:</label>
-      <select id="home-style"></select>
-      <label class="lbl">Tryb gry:</label>
-      <select id="home-mode"></select>
-      <button class="btn ghost small" id="btn-export">⬇ Eksport</button>
-      <button class="btn ghost small" id="btn-import">⬆ Import</button>
-      <button class="btn ghost small" id="btn-paste">📋 Wklej kod</button>
-      <input type="file" id="import-file" accept=".json" style="display:none">
-    </div>
   </section>
 
   <!-- ============ QUIZ ============ -->
@@ -80,7 +80,7 @@
       </div>
       <div class="hud center card" id="quiz-setup">
         <h3 id="setup-title">Gotowy?</h3>
-        <p class="setup-hint">Wybierz kategorie i zacznij grę</p>
+        <p class="setup-hint" id="setup-hint">Wybierz kategorie i zacznij grę</p>
         <div class="catrow" id="quiz-cats"></div>
       </div>
       <div class="hud bc card">
@@ -162,6 +162,7 @@
       <div class="res-stats" id="res-stats"></div>
       <div id="res-mistakes"></div>
       <div class="res-actions">
+        <button class="btn ghost hidden" id="btn-review-mistakes">↻ Powtórz błędy</button>
         <button class="btn" id="btn-again">🔁 Jeszcze raz</button>
         <button class="btn ghost" id="btn-menu">☰ Menu</button>
       </div>
