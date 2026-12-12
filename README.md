@@ -70,7 +70,7 @@ Wymagane jednorazowo: *Settings → Pages → Source: **GitHub Actions***.
 ## Technologia
 [Vite](https://vitejs.dev) + czysty JS (moduły ES) + [Leaflet](https://leafletjs.com) + [qrcode](https://www.npmjs.com/package/qrcode).
 Progressive Web App (manifest + wersjonowany service worker – działa offline po pierwszym
-uruchomieniu i pobiera nową wersję aplikacji po aktualizacji).
+uruchomieniu i pobiera nową wersję aplikacji z pominięciem poprzedniego cache).
 Dane geograficzne: [OpenStreetMap](https://www.openstreetmap.org/copyright) (Nominatim, Overpass API),
 kafle Esri/OpenTopoMap/CARTO.
 
