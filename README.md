@@ -1,34 +1,49 @@
-# Quiz geograficzny – Mapa Polski 🗺️
+# 🌍 GeoLekcja
 
-Interaktywna aplikacja do nauki geografii Polski: klikasz na mapie, gdzie znajduje się wskazane miejsce.
+Interaktywna aplikacja do nauki geografii: klikasz po **prawdziwej mapie OpenStreetMap**,
+gdzie znajduje się wskazane miejsce. Działa na dowolny region świata – Polska, Europa, cały glob.
 
-Oparty na notatkach z lekcji geografii (kartkówka z mapy Polski).
-
-## Uruchomienie
-
-Otwórz `index.html` w przeglądarce – bez instalacji, bez zależności (single file).
+▶ **[Zagraj online](https://fachikai.github.io/geo/)** (po włączeniu GitHub Pages)
 
 ## Funkcje
 
-- **Tryb quizu** – aplikacja pyta „Gdzie na mapie jest X?", a Ty klikasz odpowiednie miejsce.
-  Trafienia i pomyłki są oznaczane na mapie, na koniec dostajesz podsumowanie z listą rzeczy do powtórki.
-- **Tryb nauki** – pokazuje całą mapę z opisami; kliknięcie Karkonoszy pokazuje ciekawostkę
-  (Śnieżka 1603 m n.p.m., zręby z płaskimi szczytami, Góry Stołowe – Szczeliniec Wielki).
-- **Wybór kategorii** – możesz ćwiczyć tylko wybrane grupy.
+### Quizy
+- **Wbudowany quiz „Polska – kartkówka"** – 43 miejsca z notatek szkolnych: wyspy, półwyspy,
+  zatoki, pojezierza, niziny, wyżyny, kotlina, góry i 14 rzek (z filtrowaniem kategorii).
+- **Własne quizy** – twórz, edytuj, kopiuj i usuwaj; zapisują się w przeglądarce (localStorage).
+- Pasek postępu, licznik serii 🔥, statystyki trafień, ekran wyników z oceną i listą „do powtórki".
 
-## Kategorie (43 miejsca)
+### Tworzenie quizów (edytor)
+- **Kliknij mapę** – dodaj dowolne miejsce, ustaw nazwę, kategorię i tolerancję kliknięcia (5–150 km).
+- **Szukaj w OpenStreetMap** – wyszukiwarka Nominatim: wpisz nazwę miejsca i dodaj je jednym kliknięciem.
+- **Generuj z OSM** – Overpass API pobiera gotowe zestawy z widocznego obszaru mapy:
+  miasta, wsie, szczyty górskie, rzeki (z geometrią!), jeziora, lasy, stolice państw.
 
-| Kategoria | Miejsca |
+### Udostępnianie quizów
+- **🔗 Link** – quiz jest pakowany (gzip) do adresu URL; odbiorca po otwarciu linku
+  ma quiz automatycznie dodany. Bez serwera, bez kont.
+- **📋 Kod** – wklejenie kodu quizu ręcznie (gdy komunikator skróci link).
+- **⬇⬆ Eksport / import JSON** – kopia zapasowa wszystkich quizów.
+
+### Style mapy
+| Styl | Zastosowanie |
 |---|---|
-| Wyspy | Uznam, Wolin |
-| Półwyspy | Mierzeja Helska, Mierzeja Wiślana |
-| Zatoki i zalewy | Pomorska, Gdańska, Zalew Szczeciński, Zalew Wiślany |
-| Pojezierza | Pomorskie, Wielkopolskie, Mazurskie |
-| Niziny | Południowowielkopolska, Śląska, Mazowiecka, Podlaska, Polesie Lubelskie |
-| Wyżyny | Krakowsko-Częstochowska, Śląska, Lubelska, Roztocze, Kielecko-Sandomierska |
-| Kotlina | Sandomierska |
-| Góry | Sudety, Karkonosze, Góry Stołowe, Karpaty, Tatry, Pieniny, Bieszczady |
-| Rzeki | Wisła, Odra, Warta, Bug, Narew, Noteć, Nysa Łużycka, Pilica, San, Wieprz, Bóbr, Dunajec, Biebrza, Nogat |
+| 🌍 Standardowa (OSM) | uniwersalna |
+| 🛰️ Satelita | zobacz teren z lotu ptaka |
+| ⛰️ Wysokościowa (OpenTopoMap) | ukształtowanie terenu, wysokość |
+| 🌿 Fizyczna | roślinność i formy fizycznogeograficzne |
+| 🖤 Ciemna (CARTO) | wyraźne granice i rzeki |
 
-Mapa jest rysowana proceduralnie w SVG z prawdziwych współrzędnych geograficznych
-(uproszczony zarys granic – pozycje miejsc są przybliżone, tolerancja kliknięcia ~30 km).
+## Uruchomienie lokalnie
+Otwórz `index.html` w przeglądarce – wymaga tylko internetu (mapy i OSM API).
+
+## Technologia
+Czysty HTML + JS + [Leaflet](https://leafletjs.com), bez build-stepu i zależności do zainstalowania.
+Dane geograficzne: [OpenStreetMap](https://www.openstreetmap.org/copyright) (Nominatim, Overpass API),
+kafle Esri/OpenTopoMap/CARTO.
+
+## Źródło wbudowanego quizu
+Miejsca pochodzą z notatek ucznia do kartkówki z mapy Polski (2 listopada):
+Karkonosze (Śnieżka 1603 m n.p.m., zręby – płaskie szczyty), Góry Stołowe (Szczeliniec Wielki),
+2 wyspy (Uznam, Wolin), 2 półwyspy (Helska, Wiślana), zatoki i zalewy, pojezierza, niziny,
+wyżyny, kotlina sandomierska oraz 14 rzek.
