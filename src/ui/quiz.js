@@ -2,15 +2,16 @@
 
 import { L, getMap, fitToFeatures } from "../core/map.js";
 import { CAT_META } from "../data.js";
-import { state, recordResult, getQuiz } from "../store.js";
+import { state, recordResult, getQuiz, reviewFor, recordReview } from "../store.js";
 import { distToFeatureKm, featureCenter, normalizeName } from "../core/geo.js";
 import { $, esc, showScreen, shuffle, confetti } from "./dom.js";
 import { sfx } from "../core/sound.js";
 
 const quiz = {
-  set: null, list: [], qi: 0, good: 0, bad: 0, streak: 0, best: 0,
-  mistakes: [], cats: null, mode: "find", timer: 0, answering: false,
-  layer: null, tHandle: null, tQStart: 0, tTotal: 0, tCount: 0
+  set: null, pool: [], list: [], qi: 0, good: 0, bad: 0, streak: 0, best: 0,
+  mistakes: [], cats: null, mode: "find", timer: 0, includeFutureStudy: false, answering: false,
+  studyRevealed: false, layer: null, tHandle: null, advanceHandle: null,
+  tQStart: 0, tTotal: 0, tCount: 0
 };
 
 function setStats() {
@@ -32,7 +33,7 @@ function setProgress() {
   $("p-fill").style.width = (quiz.qi / quiz.list.length * 100) + "%";
 }
 
-export function openQuizSetup(quizId) {
+export function openQuizSetup(quizId, study = false) {
   const set = getQuiz(quizId);
   if (!set || !set.features.length) {
     showScreen("screen-quiz");
@@ -40,8 +41,8 @@ export function openQuizSetup(quizId) {
     return;
   }
   quiz.set = set;
-  quiz.mode = state.mode || "find";
-  quiz.timer = state.timer || 0;
+  quiz.mode = study ? "study" : (state.mode || "find");
+  quiz.timer = study ? 0 : (state.timer || 0);
   showScreen("screen-quiz");
   const map = getMap("quiz-map");
   if (!map) return;
@@ -53,7 +54,10 @@ export function openQuizSetup(quizId) {
   $("question").innerHTML = "Quiz: <span class='hl'>" + esc(set.name) + "</span>";
   $("answer-area").innerHTML = "";
   $("quiz-setup").style.display = "";
-  $("setup-title").textContent = "Gotowy?";
+  $("setup-title").textContent = study ? "Czego chcesz się nauczyć?" : "Gotowy?";
+  $("setup-hint").textContent = study
+    ? "Przypomnij sobie położenie, odkryj odpowiedź i zaplanuj powtórkę."
+    : "Wybierz kategorie i zacznij grę";
   $("timerwrap").style.display = "none";
   $("p-total").textContent = "z " + set.features.length;
   $("p-fill").style.width = "0%";
@@ -64,11 +68,24 @@ export function openQuizSetup(quizId) {
   row.innerHTML = "";
   const selected = new Set(cats);
   quiz.cats = selected;
+  if (study) {
+    const futureLabel = document.createElement("label");
+    futureLabel.className = "study-future";
+    const futureToggle = document.createElement("input");
+    futureToggle.type = "checkbox";
+    futureToggle.checked = set.features.every(f => reviewFor(set.id, f.name).dueAt > Date.now());
+    quiz.includeFutureStudy = futureToggle.checked;
+    futureToggle.onchange = () => { quiz.includeFutureStudy = futureToggle.checked; };
+    futureLabel.append(futureToggle, document.createTextNode(" Uwzględnij fiszki zaplanowane na później"));
+    row.appendChild(futureLabel);
+  }
   if (cats.length > 1) {
     for (const c of cats) {
       const ch = document.createElement("span");
       ch.className = "chip on";
-      ch.innerHTML = (CAT_META[c] ? CAT_META[c].icon : "📍") + " " + (CAT_META[c] ? CAT_META[c].label : c);
+      const count = set.features.filter(f => f.cat === c).length;
+      ch.innerHTML = (CAT_META[c] ? CAT_META[c].icon : "📍") + " " +
+        (CAT_META[c] ? CAT_META[c].label : c) + " · " + count;
       ch.onclick = () => {
         if (selected.has(c)) { selected.delete(c); ch.classList.remove("on"); }
         else { selected.add(c); ch.classList.add("on"); }
@@ -84,15 +101,36 @@ export function openQuizSetup(quizId) {
     startRun([...selected]);
   };
   row.appendChild(go);
-  const meta = {find: "🔍 Klikaj miejsca na mapie",
+  const meta = {study: "📚 Fiszki z inteligentną powtórką",
+                find: "🔍 Klikaj miejsca na mapie",
                 choice: "🧠 Wybierz właściwą nazwę oznaczonego miejsca",
                 type: "⌨️ Wpisz nazwę oznaczonego miejsca"}[quiz.mode];
   setFeedback("info", meta + (quiz.timer ? " • limit: " + quiz.timer + " s" : ""));
   setStats();
 }
 
-function startRun(cats) {
-  quiz.list = shuffle(quiz.set.features.filter(f => cats.includes(f.cat)));
+export function openStudySetup(quizId) {
+  openQuizSetup(quizId, true);
+}
+
+function startRun(cats, features = quiz.set.features) {
+  showScreen("screen-quiz");
+  quiz.pool = features.filter(f => cats.includes(f.cat));
+  if (quiz.mode === "study" && !quiz.includeFutureStudy) {
+    quiz.pool = quiz.pool.filter(f => reviewFor(quiz.set.id, f.name).dueAt <= Date.now());
+  }
+  if (!quiz.pool.length) {
+    setFeedback("info", "Nie ma jeszcze fiszek do powtórki w tym zakresie. Zaznacz opcję, aby uwzględnić zaplanowane fiszki.");
+    showScreen("screen-quiz");
+    $("quiz-setup").style.display = "";
+    return;
+  }
+  quiz.list = shuffle([...quiz.pool]);
+  if (quiz.mode === "study") {
+    quiz.list.sort((a, b) =>
+      reviewFor(quiz.set.id, a.name).dueAt - reviewFor(quiz.set.id, b.name).dueAt
+    );
+  }
   quiz.qi = 0; quiz.good = 0; quiz.bad = 0; quiz.streak = 0; quiz.best = 0;
   quiz.mistakes = []; quiz.tTotal = 0; quiz.tCount = 0;
   quiz.layer.clearLayers();
@@ -103,6 +141,7 @@ function startRun(cats) {
 /* ---------- timer ---------- */
 function startTimer() {
   stopTimer();
+  if (!quiz.answering) return;
   if (!quiz.timer) { $("timerwrap").style.display = "none"; return; }
   $("timerwrap").style.display = "";
   const deadline = performance.now() + quiz.timer * 1000;
@@ -134,14 +173,31 @@ function timeUp() {
 
 /* ---------- question flow ---------- */
 function nextQuestion() {
+  if (quiz.advanceHandle) {
+    clearTimeout(quiz.advanceHandle);
+    quiz.advanceHandle = null;
+  }
   if (quiz.qi >= quiz.list.length) return endQuiz();
   const f = quiz.list[quiz.qi];
   const [alat, alon] = featureCenter(f);
   const map = getMap("quiz-map");
   setProgress();
   quiz.answering = true;
+  quiz.studyRevealed = false;
   quiz.tQStart = performance.now();
   $("answer-area").innerHTML = "";
+
+  if (quiz.mode === "study") {
+    quiz.layer.clearLayers();
+    $("question").innerHTML = "Gdzie na mapie znajduje się <span class='hl'>" + esc(f.name) + "</span>?";
+    setFeedback("info", "Przypomnij sobie położenie, a potem odkryj odpowiedź.");
+    const reveal = document.createElement("button");
+    reveal.className = "btn small";
+    reveal.textContent = "Pokaż odpowiedź";
+    reveal.onclick = () => revealStudyAnswer(f);
+    $("answer-area").appendChild(reveal);
+    return;
+  }
 
   if (quiz.mode === "find") {
     $("question").innerHTML = "Gdzie na mapie jest <span class='hl'>" + esc(f.name) + "</span>?";
@@ -162,9 +218,68 @@ function nextQuestion() {
   }
 }
 
+function revealStudyAnswer(f) {
+  if (!quiz.answering) return;
+  quiz.answering = false;
+  quiz.studyRevealed = true;
+  const map = getMap("quiz-map");
+  const [lat, lon] = featureCenter(f);
+  if (f.type === "path" && f.path?.length > 1) {
+    L.polyline(f.path.map(point => [point[0], point[1]]), {
+      color: "#2f9e44", weight: 5, opacity: 0.9
+    }).addTo(quiz.layer);
+  }
+  L.circleMarker([lat, lon], {
+    radius: 9, color: "#1fa855", weight: 3, fillOpacity: 0.9
+  }).addTo(quiz.layer).bindTooltip(f.name, {permanent: true, direction: "top"});
+  map.flyTo([lat, lon], f.cat === "rzeka" || ["region", "pojezierze", "nizina", "wyzyna", "kotlina"].includes(f.cat) ? 7 : 8, {duration: 0.8});
+
+  const category = CAT_META[f.cat]?.label || f.cat;
+  setFeedback("info",
+    "<b>" + esc(category) + "</b>" +
+    (f.fact ? "<br>" + esc(f.fact) : "<br>Zapamiętaj położenie tej formy geograficznej.")
+  );
+  const area = $("answer-area");
+  area.innerHTML = "";
+  const again = document.createElement("button");
+  again.className = "btn ghost small";
+  again.textContent = "↻ Nie pamiętałem(-am)";
+  again.onclick = () => gradeStudyAnswer(f, false);
+  const knew = document.createElement("button");
+  knew.className = "btn small";
+  knew.textContent = "✓ Pamiętałem(-am)";
+  knew.onclick = () => gradeStudyAnswer(f, true);
+  area.append(again, knew);
+}
+
+function gradeStudyAnswer(f, recalled) {
+  if (!quiz.studyRevealed) return;
+  quiz.studyRevealed = false;
+  const elapsed = performance.now() - quiz.tQStart;
+  quiz.tTotal += elapsed;
+  quiz.tCount++;
+  if (recalled) {
+    quiz.good++;
+    quiz.streak++;
+    quiz.best = Math.max(quiz.best, quiz.streak);
+    const {intervalDays} = recordReview(quiz.set.id, f.name, true);
+    setFeedback("good", "✓ Dobrze! Wróć do tej fiszki za " + intervalDays + (intervalDays === 1 ? " dzień." : " dni."));
+    sfx.good();
+  } else {
+    quiz.bad++;
+    quiz.streak = 0;
+    quiz.mistakes.push(f.name);
+    recordReview(quiz.set.id, f.name, false);
+    setFeedback("bad", "Dodano do ponownej nauki: <b>" + esc(f.name) + "</b>");
+    sfx.bad();
+  }
+  setStats();
+  advance(recalled);
+}
+
 /* ---------- mode: choice ---------- */
 function renderChoice(f) {
-  const others = shuffle(quiz.set.features.filter(x => x.name !== f.name)).slice(0, 3);
+  const others = shuffle(quiz.pool.filter(x => x.name !== f.name)).slice(0, 3);
   const opts = shuffle([f, ...others]);
   const area = $("answer-area");
   area.innerHTML = "";
@@ -280,7 +395,8 @@ function advance(ok) {
   quiz.qi++;
   $("p-fill").style.width = (quiz.qi / quiz.list.length * 100) + "%";
   $("p-now").textContent = "Pytanie " + Math.min(quiz.qi + 1, quiz.list.length);
-  setTimeout(quiz.qi < quiz.list.length ? nextQuestion : endQuiz, ok ? 1100 : 2600);
+  const delay = quiz.mode === "study" ? 850 : (ok ? 1100 : 2600);
+  quiz.advanceHandle = setTimeout(quiz.qi < quiz.list.length ? nextQuestion : endQuiz, delay);
 }
 
 /* ---------- result ---------- */
@@ -294,6 +410,7 @@ function grade(pct) {
 
 function endQuiz() {
   stopTimer();
+  quiz.advanceHandle = null;
   const pct = quiz.list.length ? Math.round(quiz.good / quiz.list.length * 100) : 0;
   const avgSec = quiz.tCount ? Math.round(quiz.tTotal / quiz.tCount / 100) / 10 : null;
   const record = recordResult(quiz.set.id, pct, avgSec);
@@ -307,13 +424,19 @@ function endQuiz() {
     '<span class="res-chip">❌ ' + quiz.bad + ' pomyłek</span>' +
     '<span class="res-chip">🔥 seria: ' + quiz.best + '</span>' +
     (avgSec != null ? '<span class="res-chip">⏱ śr. ' + avgSec.toFixed(1) + ' s/pyt.</span>' : "") +
-    '<span class="res-chip">' + ({find: "🔍", choice: "🧠", type: "⌨️"})[quiz.mode] + " " +
-      ({find: "znajdź", choice: "wybór", type: "wpisz"})[quiz.mode] + "</span>";
+    '<span class="res-chip">' + ({study: "📚", find: "🔍", choice: "🧠", type: "⌨️"})[quiz.mode] + " " +
+      ({study: "fiszki", find: "znajdź", choice: "wybór", type: "wpisz"})[quiz.mode] + "</span>";
   const rm = $("res-mistakes");
   rm.className = quiz.mistakes.length ? "" : "ok";
   rm.innerHTML = quiz.mistakes.length
     ? "Do powtórki: <b>" + esc(quiz.mistakes.join(", ")) + "</b>"
     : "🏆 Bez ani jednego błędu!";
+  const reviewButton = $("btn-review-mistakes");
+  reviewButton.classList.toggle("hidden", !quiz.mistakes.length);
+  reviewButton.onclick = () => {
+    const missed = quiz.list.filter(f => quiz.mistakes.includes(f.name));
+    if (missed.length) startRun([...new Set(missed.map(f => f.cat))], missed);
+  };
   showScreen("screen-result");
   const ring = $("ring");
   ring.style.strokeDashoffset = 389.6;
@@ -322,6 +445,20 @@ function endQuiz() {
   }));
   sfx.end(pct);
   if (pct >= 80) confetti(document.querySelector("#screen-result .rescard"));
+}
+
+export function replayQuiz() {
+  if (!quiz.set) return;
+  if (quiz.mode === "study") openStudySetup(quiz.set.id);
+  else openQuizSetup(quiz.set.id);
+}
+
+export function cancelQuiz() {
+  stopTimer();
+  if (quiz.advanceHandle) clearTimeout(quiz.advanceHandle);
+  quiz.advanceHandle = null;
+  quiz.answering = false;
+  quiz.studyRevealed = false;
 }
 
 export { quiz };

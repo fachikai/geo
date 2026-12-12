@@ -137,6 +137,7 @@ select option { background: var(--card-solid); color: var(--ink); }
   color: var(--ink-dim); font-size: 0.8rem; font-weight: 700;
   border-top: 1.5px dashed var(--card-border); padding-top: 9px;
 }
+.qreview { color: var(--brand-2); font-size: 0.82rem; font-weight: 800; }
 .qactions { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
 .badge {
   position: absolute; top: 16px; right: 16px; font-size: 0.66rem;
@@ -230,6 +231,8 @@ select option { background: var(--card-solid); color: var(--ink); }
 .typerow input { flex: 1; }
 
 .catrow { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: center; }
+.study-future { flex-basis: 100%; color: var(--ink-dim); font-size: 0.8rem; font-weight: 700; }
+.study-future input { width: auto; accent-color: var(--brand-2); vertical-align: middle; }
 .chip {
   border: 2px solid var(--card-border); border-radius: 999px;
   padding: 6px 13px; font-size: 0.82rem; font-weight: 800; cursor: pointer; user-select: none;
@@ -328,6 +331,7 @@ select option { background: var(--card-solid); color: var(--ink); }
 #res-mistakes b { color: var(--bad); }
 #res-mistakes.ok b { color: var(--good); }
 .res-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.hidden { display: none !important; }
 .confetti { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: fall linear forwards; pointer-events: none; z-index: 5; }
 @keyframes fall { to { transform: translateY(440px) rotate(660deg); opacity: 0; } }
 

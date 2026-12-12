@@ -9,9 +9,16 @@ gdzie znajduje się wskazane miejsce. Działa na dowolny region świata – Pols
 
 ### Quizy
 - **Wbudowany quiz „Na kartkówce – mapa Polski"** – 43 miejsca z notatek szkolnych: wyspy, półwyspy,
-  zatoki, pojezierza, niziny, wyżyny, kotlina, góry i 14 rzek (z filtrowaniem kategorii).
+  zatoki, pojezierza, niziny, wyżyny, kotliny, góry i 14 rzek (z osobnym treningiem każdej kategorii).
 - **Własne quizy** – twórz, edytuj, kopiuj i usuwaj; zapisują się w przeglądarce (localStorage).
 - Pasek postępu, licznik serii 🔥, statystyki trafień, ekran wyników z oceną i listą „do powtórki".
+- **Fiszki z powtórkami** – najpierw przypomnij sobie położenie bez podpowiedzi, potem odkryj
+  punkt lub przebieg rzeki oraz krótką wskazówkę. „Pamiętałem(-am)” planuje kolejne powtórzenie
+  za 1, 3, 7, 14 i 30 dni; sesja domyślnie pokazuje karty zaplanowane na dziś, a trudne fiszki
+  wracają na początek kolejnej sesji. Możesz też włączyć pełną powtórkę.
+- **Sprawdź się** – lokalizuj miejsca na mapie, rozpoznawaj oznaczenia albo wpisuj nazwy;
+  limit czasu, wyniki i błędy są zapisywane lokalnie, a błędne odpowiedzi można od razu powtórzyć.
+- Postęp nauki zapisuje się na tym urządzeniu i nie wymaga konta.
 
 ### Tworzenie quizów (edytor)
 - **Kliknij mapę** – dodaj dowolne miejsce, ustaw nazwę, kategorię i tolerancję kliknięcia (5–150 km).

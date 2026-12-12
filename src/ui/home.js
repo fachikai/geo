@@ -1,10 +1,10 @@
 /* Home screen: quiz cards, stats, share modal with QR, import/export */
 
-import { state, saveState, allQuizzes, uid, statsFor } from "../store.js";
+import { state, saveState, allQuizzes, uid, statsFor, dueReviewCount } from "../store.js";
 import { STYLES, GAME_MODES, TIMER_OPTS } from "../data.js";
 import { encodeQuizShare, decodeQuizShare, shareUrlFor, codeFromText } from "../core/share.js";
 import { $, esc, toast, shuffle, showScreen } from "./dom.js";
-import { openQuizSetup } from "./quiz.js";
+import { openQuizSetup, openStudySetup } from "./quiz.js";
 import { openEditor } from "./editor.js";
 
 let repositoryMaps = [];
@@ -20,13 +20,18 @@ export function renderHome() {
     q.features.forEach(f => catInfo[f.cat] = (catInfo[f.cat] || 0) + 1);
     const catTxt = Object.keys(catInfo).map(k => (CAT_ICON[k] || "📍") + " " + catInfo[k]).join(" · ");
     const st = statsFor(q.id);
+    const due = dueReviewCount(q.id, q.features);
     card.innerHTML =
       '<span class="badge">' + (q.builtin ? "wbudowany" : "własny") + "</span>" +
       '<div class="qhead"><span class="qicon">' + (q.icon || "🗺️") + "</span>" +
       '<div><div class="qname">' + esc(q.name) + "</div>" +
       '<div class="qmeta">' + q.features.length + " miejsc · " + catTxt + "</div></div></div>" +
+      '<div class="qreview">📚 ' + due + " " +
+      (due === 1 ? "fiszka do nauki" : due % 10 >= 2 && due % 10 <= 4 && (due % 100 < 12 || due % 100 > 14)
+        ? "fiszki do nauki" : "fiszek do nauki") + "</div>" +
       (st ? '<div class="qstat">🏆 rekord: ' + st.best + "% · " + st.plays + " gier · ostatnio: " + st.last + "%</div>" : "") +
       '<div class="qactions">' +
+      '<button class="btn ghost small" data-act="study">📚 Ucz się</button>' +
       '<button class="btn small" data-act="play">Graj ▶</button>' +
       (q.builtin ? "" :
         '<button class="btn ghost small" data-act="edit">✏️</button>' +
@@ -36,6 +41,7 @@ export function renderHome() {
         '<button class="btn danger small" data-act="del">🗑</button>') +
       "</div>";
     card.querySelector('[data-act="play"]').onclick = () => openQuizSetup(q.id);
+    card.querySelector('[data-act="study"]').onclick = () => openStudySetup(q.id);
     if (!q.builtin) {
       card.querySelector('[data-act="edit"]').onclick = () => openEditor(q.id);
       card.querySelector('[data-act="share"]').onclick = () => shareQuiz(q);
@@ -63,7 +69,11 @@ export function renderHome() {
   renderMapRepository();
 }
 
-const CAT_ICON = {miasto: "🏙️", gora: "🏔️", rzeka: "💧", woda: "🏞️", region: "🌾", inne: "📍"};
+const CAT_ICON = {
+  miasto: "🏙️", wyspa: "🏝️", polwysep: "🧭", zatoka: "🌊", pojezierze: "🛶",
+  nizina: "🌱", wyzyna: "⛰️", kotlina: "🗻", gora: "🏔️", rzeka: "💧",
+  woda: "🏞️", region: "🌾", inne: "📍"
+};
 
 function renderMapRepository() {
   const grid = $("repository-grid");
