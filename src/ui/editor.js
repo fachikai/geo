@@ -6,7 +6,7 @@ import { state, saveState, uid } from "../store.js";
 import { featureCenter } from "../core/geo.js";
 import { $, esc, toast, showScreen } from "./dom.js";
 
-const editor = {quiz: null, pick: null, editIdx: -1, layers: null, tempMarker: null};
+const editor = {quiz: null, pick: null, editIdx: -1, layers: null, tempMarker: null, mapBound: false};
 
 export function openEditor(quizId) {
   if (quizId) {
@@ -21,6 +21,10 @@ export function openEditor(quizId) {
   showScreen("screen-editor");
   const map = getMap("edit-map");
   if (!map) return;
+  if (!editor.mapBound) {
+    map.on("click", onEditorMapClick);
+    editor.mapBound = true;
+  }
   if (!editor.layers) editor.layers = L.layerGroup().addTo(map);
   $("ed-name").value = editor.quiz.name;
   $("ed-icon").value = editor.quiz.icon || "🗺️";
