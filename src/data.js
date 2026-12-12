@@ -9,8 +9,9 @@ export const STYLES = {
               attr:'&copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)', maxZoom:17},
   roslinnosc:{name:"🌿 Fizyczna (roślinność)", url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}",
               attr:"Tiles &copy; Esri – Source: US National Park Service", maxZoom:8},
-  granice:   {name:"🖤 Ciemna (rzeki i granice)", url:"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png",
-              attr:'&copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom:20, subdomains:"abcd"}
+  granice:   {name:"🖤 Ciemna (rzeki i granice)", url:"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+              attr:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom:19,
+              className:"map-tiles-dark"}
 };
 
 export const CAT_META = {

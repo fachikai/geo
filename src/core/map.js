@@ -30,11 +30,12 @@ export function setMapStyle(mapId, key) {
   if (!STYLES[key]) key = "standard";
   const m = maps[mapId];
   if (!m) return;
-  if (currentLayer[mapId]) m.removeLayer(currentLayer[mapId]);
+  if (currentLayer[mapId]) m.removeLayer(styleLayers[currentLayer[mapId]]);
   const s = STYLES[key];
   if (!styleLayers[key]) {
     styleLayers[key] = L.tileLayer(s.url, {
-      attribution: s.attr, maxZoom: s.maxZoom, subdomains: s.subdomains || "abc"
+      attribution: s.attr, maxZoom: s.maxZoom, subdomains: s.subdomains || "abc",
+      className: s.className
     });
   }
   styleLayers[key].addTo(m);
