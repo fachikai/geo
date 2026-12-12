@@ -7,6 +7,9 @@ import { $, esc, toast, shuffle, showScreen } from "./dom.js";
 import { openQuizSetup } from "./quiz.js";
 import { openEditor } from "./editor.js";
 
+let repositoryMaps = [];
+let repositoryLoadFailed = false;
+
 export function renderHome() {
   const grid = $("quiz-grid");
   grid.innerHTML = "";
@@ -28,6 +31,7 @@ export function renderHome() {
       (q.builtin ? "" :
         '<button class="btn ghost small" data-act="edit">✏️</button>' +
         '<button class="btn ghost small" data-act="share">🔗</button>' +
+        '<button class="btn ghost small" data-act="publish" title="Eksportuj mapę do repozytorium">📦 Repo</button>' +
         '<button class="btn ghost small" data-act="dup">⧉</button>' +
         '<button class="btn danger small" data-act="del">🗑</button>') +
       "</div>";
@@ -35,6 +39,7 @@ export function renderHome() {
     if (!q.builtin) {
       card.querySelector('[data-act="edit"]').onclick = () => openEditor(q.id);
       card.querySelector('[data-act="share"]').onclick = () => shareQuiz(q);
+      card.querySelector('[data-act="publish"]').onclick = () => downloadMapPackage(q);
       card.querySelector('[data-act="dup"]').onclick = () => {
         const copy = JSON.parse(JSON.stringify(q));
         copy.id = uid(); copy.name = q.name + " (kopia)"; copy.builtin = false;
@@ -55,9 +60,104 @@ export function renderHome() {
     '<span style="color:var(--ink-dim);font-size:0.83rem">klikaj mapę, szukaj w OSM,<br>generuj zestawy miejsc</span>';
   add.onclick = () => openEditor(null);
   grid.appendChild(add);
+  renderMapRepository();
 }
 
 const CAT_ICON = {miasto: "🏙️", gora: "🏔️", rzeka: "💧", woda: "🏞️", region: "🌾", inne: "📍"};
+
+function renderMapRepository() {
+  const grid = $("repository-grid");
+  if (!grid) return;
+  const query = $("repository-search").value.trim().toLocaleLowerCase("pl");
+  const matches = repositoryMaps.filter(map =>
+    [map.name, map.description, map.creator, ...(map.tags || [])]
+      .some(value => String(value || "").toLocaleLowerCase("pl").includes(query))
+  );
+  grid.innerHTML = "";
+  if (repositoryLoadFailed) {
+    grid.innerHTML = '<p class="repository-empty">Nie udało się wczytać repozytorium. Odśwież stronę, aby spróbować ponownie.</p>';
+    return;
+  }
+  if (!matches.length) {
+    grid.innerHTML = '<p class="repository-empty">' +
+      (repositoryMaps.length ? "Nie znaleziono pasujących map." : "Repozytorium jest puste — wyeksportuj własną mapę i zgłoś ją na GitHubie.") +
+      "</p>";
+    return;
+  }
+  for (const map of matches) {
+    const card = document.createElement("article");
+    card.className = "repository-card card";
+    card.innerHTML =
+      '<div class="repository-card-head"><span class="qicon">' + esc(map.icon || "🗺️") + "</span>" +
+      '<div><h3>' + esc(map.name) + '</h3><span class="qmeta">' +
+      map.features.length + " miejsc · " + esc(map.creator || "Społeczność") +
+      "</span></div></div>" +
+      '<p class="repository-description">' + esc(map.description || "Mapa społeczności GeoLekcji.") + "</p>" +
+      '<button class="btn small" data-act="add-map">Dodaj do moich map</button>';
+    card.querySelector('[data-act="add-map"]').onclick = () => {
+      const copy = JSON.parse(JSON.stringify(map));
+      copy.id = uid();
+      copy.builtin = false;
+      copy.repositoryId = map.repositoryId;
+      state.quizzes.push(copy);
+      saveState();
+      renderHome();
+      toast("Dodano mapę „" + esc(copy.name) + "” do Twoich quizów.");
+    };
+    grid.appendChild(card);
+  }
+}
+
+async function loadMapRepository() {
+  try {
+    const response = await fetch("./maps/index.json");
+    if (!response.ok) throw new Error("Map repository request failed: " + response.status);
+    const index = await response.json();
+    if (index.version !== 1 || !Array.isArray(index.maps)) throw new Error("Invalid map repository index");
+    const maps = await Promise.all(index.maps.map(async entry => {
+      if (!entry || !/^[a-z0-9-]+\.json$/.test(entry.file || "")) {
+        throw new Error("Invalid map repository entry");
+      }
+      const mapResponse = await fetch("./maps/" + entry.file);
+      if (!mapResponse.ok) throw new Error("Map download failed: " + entry.file);
+      const map = await mapResponse.json();
+      if (!map || !Array.isArray(map.features) || !map.features.length ||
+          typeof map.name !== "string" || typeof map.description !== "string") {
+        throw new Error("Invalid map package: " + entry.file);
+      }
+      return {...map, repositoryId: entry.id, builtin: true};
+    }));
+    repositoryMaps = maps;
+    const mapLabel = maps.length === 1 ? "mapa opublikowana" :
+      maps.length % 10 >= 2 && maps.length % 10 <= 4 && (maps.length % 100 < 12 || maps.length % 100 > 14)
+        ? "mapy opublikowane" : "map opublikowanych";
+    $("repository-status").textContent = maps.length + " " + mapLabel;
+  } catch (error) {
+    console.error("Map repository could not be loaded.", error);
+    repositoryLoadFailed = true;
+    $("repository-status").textContent = "Repozytorium map jest chwilowo niedostępne.";
+  }
+  renderMapRepository();
+}
+
+function downloadMapPackage(q) {
+  const map = {
+    name: q.name,
+    icon: q.icon || "🗺️",
+    description: "Mapa społeczności GeoLekcji.",
+    creator: "Społeczność GeoLekcji",
+    features: q.features
+  };
+  const blob = new Blob([JSON.stringify(map, null, 2)], {type: "application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = (q.name || "mapa").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".json";
+  a.click();
+  URL.revokeObjectURL(url);
+  toast("Pobrano paczkę mapy. Dodaj plik do public/maps i zgłoś pull request.");
+}
 
 /* ---------- sharing ---------- */
 async function shareQuiz(q) {
@@ -121,6 +221,8 @@ export function importFromPaste() {
 
 /* ---------- selects on home ---------- */
 export function initHomeControls() {
+  $("repository-search").addEventListener("input", renderMapRepository);
+  loadMapRepository();
   const styleSel = $("home-style");
   for (const k in STYLES) {
     const o = document.createElement("option");
@@ -148,7 +250,9 @@ export function initHomeControls() {
   }
   timerWrap.value = state.timer;
   timerWrap.onchange = () => { state.timer = parseInt(timerWrap.value, 10); saveState(); };
-  timerWrap.insertAdjacentHTML("beforebegin", '<label class="lbl">Limit czasu:</label>');
-  timerWrap.after(document.querySelector("#home-tools .lbl") ? timerWrap : timerWrap);
+  const timerLabel = document.createElement("label");
+  timerLabel.className = "lbl";
+  timerLabel.textContent = "Limit czasu:";
+  styleSel.parentNode.insertBefore(timerLabel, document.getElementById("btn-export"));
   styleSel.parentNode.insertBefore(timerWrap, document.getElementById("btn-export"));
 }

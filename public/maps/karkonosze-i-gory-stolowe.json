@@ -1,0 +1,26 @@
+{
+  "name": "Karkonosze i Góry Stołowe",
+  "icon": "🏔️",
+  "description": "Powtórka z Karkonoszy, Śnieżki i płaskich szczytów Gór Stołowych.",
+  "creator": "GeoLekcja",
+  "features": [
+    {
+      "name": "Karkonosze",
+      "cat": "gora",
+      "type": "point",
+      "lat": 50.76,
+      "lon": 15.72,
+      "tol": 26,
+      "fact": "Najwyższy szczyt to Śnieżka (1603 m n.p.m.). W Karkonoszach występują zręby o płaskich wierzchowinach."
+    },
+    {
+      "name": "Góry Stołowe",
+      "cat": "gora",
+      "type": "point",
+      "lat": 50.5,
+      "lon": 16.35,
+      "tol": 26,
+      "fact": "Góry Stołowe mają bardzo płaskie szczyty, np. Szczeliniec Wielki."
+    }
+  ]
+}
