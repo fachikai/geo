@@ -23,7 +23,7 @@ function createStyleLayer(style) {
   maplibreLayerFactory ??= Promise.all([
     import("@maplibre/maplibre-gl-leaflet"),
     import("maplibre-gl"),
-    import("maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"),
+    import("maplibre-gl/dist/maplibre-gl-worker.mjs?url"),
     import("maplibre-gl/dist/maplibre-gl.css")
   ]).then(([adapter, maplibre, worker]) => {
     maplibre.setWorkerUrl(worker.default);
