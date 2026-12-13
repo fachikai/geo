@@ -12,7 +12,7 @@ function migrateOld() {
 }
 
 function load() {
-  const base = {quizzes: [], style: "standard", theme: "dark", sound: true,
+  const base = {quizzes: [], style: "granice", theme: "dark", sound: true,
                 timer: 0, mode: "find", stats: {}, review: {}};
   try {
     const s = JSON.parse(localStorage.getItem(LS_KEY));

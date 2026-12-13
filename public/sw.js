@@ -1,7 +1,7 @@
 /* GeoLekcja service worker: app-shell cache only.
    Cross-origin requests (OSM tiles, Nominatim, Overpass) always go to the network –
    per OSM policy tiles must not be cached or stored. */
-const CACHE = "geolekcja-v3";
+const CACHE = "geolekcja-v4";
 const SHELL = ["./", "./index.html", "./icon.svg", "./manifest.webmanifest"];
 
 async function cacheShell(cache, path) {

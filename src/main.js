@@ -51,6 +51,9 @@ window.addEventListener("DOMContentLoaded", () => {
   $("btn-menu").onclick = goHome;
   $("btn-again").onclick = replayQuiz;
   $("modal-close").onclick = () => document.getElementById("modal").classList.add("hidden");
+  window.addEventListener("mapstyleerror", () =>
+    toast("Nie udało się załadować mapy testowej. Użyto mapy standardowej.", true)
+  );
   $("modal").addEventListener("click", e => {
     if (e.target.id === "modal") e.target.classList.add("hidden");
   });
