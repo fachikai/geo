@@ -134,6 +134,15 @@ function startRun(cats, features = quiz.set.features) {
   quiz.qi = 0; quiz.good = 0; quiz.bad = 0; quiz.streak = 0; quiz.best = 0;
   quiz.mistakes = []; quiz.tTotal = 0; quiz.tCount = 0;
   quiz.layer.clearLayers();
+  if (quiz.mode === "find") {
+    quiz.pool.forEach(feature => {
+      const [lat, lon] = featureCenter(feature);
+      L.circleMarker([lat, lon], {
+        radius: 4, color: "#f1f7ff", weight: 2,
+        fillColor: "#48a9ff", fillOpacity: 1, interactive: false
+      }).addTo(quiz.layer);
+    });
+  }
   $("quiz-setup").style.display = "none";
   nextQuestion();
 }
